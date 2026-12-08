@@ -74,8 +74,8 @@ read-only token, and the jobs that can write hold no keys:
   local-trial mode. It uploads an artifact named `name` with `report.json`,
   `comment.md` and `meta.json`, and sets `outcome` (`pass`, `fail`, `error`
   or `skipped`). Findings never fail this job.
-- **`report`** downloads that artifact, edits the bot's comment for `name` in
-  place (or adds it), sets the commit status `status-context` on the head,
+- **`report`** downloads that artifact, adds a new comment for the run (earlier
+  runs' comments stay), sets the commit status `status-context` on the head,
   and fails the job if the outcome is in `fail-on` (`fail,error`).
 
 ![The command job (write, no keys) passes the head to the check job (keys, read-only), which reads it as data and runs harbor check with trials on Harbor Hub; the report job (write, no keys) posts the comment and status.](docs/diagrams/check-jobs.svg)
