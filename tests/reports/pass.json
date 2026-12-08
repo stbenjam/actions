@@ -1,0 +1,56 @@
+{
+  "harbor_version": "0.28.0",
+  "created_at": "2026-12-08T19:59:26.880979Z",
+  "complete": true,
+  "trials_run": 0,
+  "trials_cached": 0,
+  "hub_jobs": {},
+  "model_calls_run": 0,
+  "model_calls_cached": 0,
+  "subjects": [
+    {
+      "kind": "task",
+      "name": "word-count",
+      "path": "/work/pr/tasks/word-count",
+      "task_name": null,
+      "summary": null,
+      "results": [
+        {
+          "check_id": "example/no-todo-in-instruction",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "warning",
+          "status": "pass",
+          "summary": null,
+          "findings": [],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        },
+        {
+          "check_id": "example/solution-not-in-image",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "error",
+          "status": "pass",
+          "summary": null,
+          "findings": [],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        }
+      ],
+      "evidence": [],
+      "judge_model": null,
+      "judge_agent": null
+    }
+  ]
+}

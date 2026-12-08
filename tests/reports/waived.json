@@ -1,0 +1,74 @@
+{
+  "harbor_version": "0.28.0",
+  "created_at": "2026-12-08T19:59:26.880979Z",
+  "complete": false,
+  "trials_run": 0,
+  "trials_cached": 0,
+  "hub_jobs": {},
+  "model_calls_run": 0,
+  "model_calls_cached": 0,
+  "subjects": [
+    {
+      "kind": "task",
+      "name": "fpga-route",
+      "path": "/work/pr/tasks/fpga-route",
+      "task_name": null,
+      "summary": null,
+      "results": [
+        {
+          "check_id": "harbor/alignment",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "warning",
+          "status": "waived",
+          "summary": null,
+          "findings": [
+            {
+              "message": "stated#3 \"Finish in 10 minutes\": not enforced",
+              "severity": null,
+              "location": {
+                "file": "instruction.md",
+                "line": 3,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": null,
+              "waived": {
+                "reason": "The time budget is left for the agent to discover"
+              }
+            }
+          ],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        },
+        {
+          "check_id": "harbor/agents-installable",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "error",
+          "status": "pass",
+          "summary": null,
+          "findings": [],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [
+            "codex:openai/gpt-6-astra: OPENAI_API_KEY isn't set"
+          ],
+          "notes": []
+        }
+      ],
+      "evidence": [],
+      "judge_model": null,
+      "judge_agent": null
+    }
+  ]
+}

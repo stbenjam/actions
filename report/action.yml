@@ -1,0 +1,43 @@
+# Post a check action's comment on its pull request, set its commit status,
+# and fail the job on the outcomes in fail-on.
+#
+# Use it in a job that needs the check job, with `if: always()` and
+# `permissions: pull-requests: write, statuses: write`. It checks nothing
+# out: it reads only the check action's artifact.
+name: Report Harbor checks
+description: Post a harbor check comment and commit status on the pull request.
+inputs:
+  artifact:
+    description: The check action's artifact (its name input).
+    required: true
+  github-token:
+    description: A token that can comment on pull requests and set commit statuses.
+    default: ${{ github.token }}
+  status-context:
+    description: The commit status to set, such as terminal-bench/validation. Empty sets none.
+    default: ""
+  skipped-status:
+    description: The commit status for a skipped run (success, failure, error or pending). Empty leaves it.
+    default: ""
+  fail-on:
+    description: Comma-separated outcomes (pass, fail, error, skipped) that fail this job.
+    default: fail,error
+runs:
+  using: composite
+  steps:
+    - name: Download the report
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: ${{ inputs.artifact }}
+        path: ${{ runner.temp }}/harbor-report/${{ inputs.artifact }}
+
+    - name: Post the comment and status
+      shell: bash
+      env:
+        DIR: ${{ runner.temp }}/harbor-report/${{ inputs.artifact }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        STATUS_CONTEXT: ${{ inputs.status-context }}
+        SKIPPED_STATUS: ${{ inputs.skipped-status }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        LIB: ${{ github.action_path }}/../lib
+      run: python3 -I "$LIB/report.py"

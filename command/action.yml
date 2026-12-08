@@ -1,0 +1,45 @@
+# Decide whether a workflow run checks a pull request, and which commit: on
+# pull_request, on a slash command a user who can push comments on a pull
+# request, or on workflow_dispatch with a `pr` input. Checks nothing out.
+#
+# Use it in a job with `permissions: pull-requests: write` (for the reaction
+# on the comment) and nothing else.
+name: Harbor slash command
+description: Parse a /command on a pull request, and resolve the commit to check.
+inputs:
+  command:
+    description: The command's word, without the slash, such as review for /review.
+    required: true
+  github-token:
+    description: A token that can read the repository and react to comments.
+    default: ${{ github.token }}
+outputs:
+  run:
+    description: '"true" if the pull request should be checked, else "false".'
+    value: ${{ steps.command.outputs.run }}
+  pr:
+    description: The pull request's number.
+    value: ${{ steps.command.outputs.pr }}
+  head-sha:
+    description: The commit to check, the pull request's head.
+    value: ${{ steps.command.outputs.head-sha }}
+  base-sha:
+    description: The base branch's commit to diff against and read configuration from.
+    value: ${{ steps.command.outputs.base-sha }}
+  base-ref:
+    description: The base branch.
+    value: ${{ steps.command.outputs.base-ref }}
+  args:
+    description: The text after the command on its line, on one line (empty on pull_request).
+    value: ${{ steps.command.outputs.args }}
+runs:
+  using: composite
+  steps:
+    - name: Parse the command
+      id: command
+      shell: bash
+      env:
+        COMMAND: ${{ inputs.command }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        LIB: ${{ github.action_path }}/../lib
+      run: python3 -I "$LIB/command.py"

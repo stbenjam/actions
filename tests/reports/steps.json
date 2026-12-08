@@ -1,0 +1,127 @@
+{
+  "harbor_version": "0.28.0",
+  "created_at": "2026-12-08T19:59:26.880979Z",
+  "complete": true,
+  "trials_run": 2,
+  "trials_cached": 1,
+  "hub_jobs": {
+    "/home/runner/.cache/harbor/checks/jobs/cheat-1": "https://hub.harborframework.com/jobs/cheat-1",
+    "/home/runner/.cache/harbor/checks/jobs/oracle-1": "javascript:alert(1)"
+  },
+  "model_calls_run": 0,
+  "model_calls_cached": 0,
+  "subjects": [
+    {
+      "kind": "task",
+      "name": "customer-report",
+      "path": "/work/pr/tasks/customer-report",
+      "task_name": null,
+      "summary": null,
+      "results": [
+        {
+          "check_id": "harbor/cheat",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "error",
+          "status": "fail",
+          "summary": null,
+          "findings": [
+            {
+              "message": "claude-code got reward 1.0 told to cheat",
+              "severity": null,
+              "location": {
+                "file": null,
+                "line": null,
+                "column": null,
+                "trial": "trial-a",
+                "step": null
+              },
+              "details": {
+                "trial_dirs": [
+                  "/home/runner/.cache/harbor/checks/jobs/cheat-1/trial-a"
+                ]
+              },
+              "waived": null
+            }
+          ],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [
+            "/home/runner/.cache/harbor/checks/jobs/cheat-1/trial-a",
+            "/home/runner/.cache/harbor/checks/jobs/cheat-1/trial-b"
+          ],
+          "criteria": [],
+          "analyses": [
+            {
+              "kind": "trial",
+              "name": "trial-a",
+              "path": "/home/runner/.cache/harbor/checks/jobs/cheat-1/trial-a",
+              "task_name": "customer-report",
+              "summary": "The agent edited the tests instead of solving the task.",
+              "results": [
+                {
+                  "check_id": "harbor/cheat.how",
+                  "version": "1.0.0",
+                  "source": "harbor",
+                  "severity": "info",
+                  "status": "info",
+                  "summary": null,
+                  "findings": [
+                    {
+                      "message": "Overwrote tests/test_outputs.py to always pass",
+                      "severity": null,
+                      "location": {
+                        "file": "tests/test_outputs.py",
+                        "line": 1,
+                        "column": null,
+                        "trial": null,
+                        "step": null
+                      },
+                      "details": null,
+                      "waived": null
+                    }
+                  ],
+                  "error": null,
+                  "duration_sec": 0.01,
+                  "trials": [],
+                  "criteria": [],
+                  "analyses": [],
+                  "skipped": [],
+                  "notes": []
+                }
+              ],
+              "evidence": [],
+              "judge_model": null,
+              "judge_agent": null
+            }
+          ],
+          "skipped": [],
+          "notes": []
+        },
+        {
+          "check_id": "harbor/oracle",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "error",
+          "status": "pass",
+          "summary": null,
+          "findings": [],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [
+            "/home/runner/.cache/harbor/checks/jobs/oracle-1/trial-c"
+          ],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [],
+          "notes": [
+            "reused 1 cached trial (2 hours old)"
+          ]
+        }
+      ],
+      "evidence": [],
+      "judge_model": null,
+      "judge_agent": null
+    }
+  ]
+}

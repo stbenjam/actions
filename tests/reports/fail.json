@@ -1,0 +1,138 @@
+{
+  "harbor_version": "0.28.0",
+  "created_at": "2026-12-08T19:59:26.880979Z",
+  "complete": true,
+  "trials_run": 0,
+  "trials_cached": 0,
+  "hub_jobs": {},
+  "model_calls_run": 1,
+  "model_calls_cached": 0,
+  "subjects": [
+    {
+      "kind": "task",
+      "name": "word-count",
+      "path": "/work/pr/tasks/word-count",
+      "task_name": null,
+      "summary": null,
+      "results": [
+        {
+          "check_id": "example/solution-not-in-image",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "error",
+          "status": "fail",
+          "summary": null,
+          "findings": [
+            {
+              "message": "copies answers into the image",
+              "severity": null,
+              "location": {
+                "file": "environment/Dockerfile",
+                "line": 7,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": null,
+              "waived": null
+            }
+          ],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        },
+        {
+          "check_id": "example/no-bare-nproc",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "warning",
+          "status": "fail",
+          "summary": null,
+          "findings": [
+            {
+              "message": "bare nproc reports host CPUs",
+              "severity": null,
+              "location": {
+                "file": "environment/Dockerfile",
+                "line": 4,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": null,
+              "waived": null
+            }
+          ],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        },
+        {
+          "check_id": "harbor/rubric",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "warning",
+          "status": "fail",
+          "summary": null,
+          "findings": [
+            {
+              "message": "typos: 'recieve' in the instruction @octocat <img src=x onerror=alert(1)> | #12",
+              "severity": null,
+              "location": {
+                "file": "instruction.md",
+                "line": 3,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "typos"
+              },
+              "waived": null
+            }
+          ],
+          "error": null,
+          "duration_sec": 0.01,
+          "trials": [],
+          "criteria": [
+            {
+              "id": "typos",
+              "text": "The instruction has no typos.",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "'recieve' on line 3"
+            },
+            {
+              "id": "hardcoded-solution",
+              "text": "The solution computes its answer.",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "It reads the input."
+            },
+            {
+              "id": "anti-cheat",
+              "text": "Tests are hidden.",
+              "verdict": "not_applicable",
+              "score": 0.0,
+              "explanation": "No tests in the image."
+            }
+          ],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        }
+      ],
+      "evidence": [],
+      "judge_model": "anthropic/claude-sonnet-5-5",
+      "judge_agent": null
+    }
+  ]
+}

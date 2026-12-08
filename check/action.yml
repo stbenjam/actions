@@ -1,0 +1,209 @@
+# Run `harbor check` on the tasks a pull request changes, on Harbor Hub, and
+# upload an artifact with the report and the comment the report action posts.
+#
+# Use it in a job with `permissions: contents: read` only, with
+# HARBOR_API_KEY (and the judge model's key, such as ANTHROPIC_API_KEY) in
+# the job's env.
+#
+# How it stays safe: the pull request's head is checked out as data. Harbor,
+# its version and dataset.toml come from the base commit, in a separate
+# worktree, and `--dataset` configures every task from that dataset.toml, so
+# a pull request can't choose rules to run. Trials and agent judges always
+# run on Harbor Hub (`--launch`), so nothing in the pull request (its tasks,
+# environments or a task's own checks) runs on the runner. A changed task
+# must be a real directory, without symlinks that leave it.
+name: Check Harbor tasks
+description: Run harbor check on Harbor Hub for the task directories a pull request changes.
+inputs:
+  checks:
+    description: The checks to run, comma-separated, as harbor check takes them (harbor/rubric,harbor/oracle).
+    required: true
+  head-sha:
+    description: The commit to check, the pull request's head (the command action's head-sha).
+    required: true
+  base-sha:
+    description: The base commit to diff against and read configuration from (the command action's base-sha).
+    required: true
+  tasks:
+    description: >-
+      Glob of task directories, relative to the repository root, such as
+      tasks/* or tasks/*/* for tasks in groups.
+    default: tasks/*
+  dataset:
+    description: The dataset.toml on the base commit, relative to the repository root, that configures every task.
+    default: tasks/dataset.toml
+  harbor-version:
+    description: >-
+      Harbor to install: an exact version, or git+https://...@<full commit SHA>.
+      Defaults to .github/harbor-version on the base commit.
+    default: ""
+  org:
+    description: The Harbor Hub organization trials run under.
+    required: true
+  stored-secrets:
+    description: Comma-separated secrets of the organization to give agents (--stored-secret).
+    default: ""
+  agents:
+    description: Comma-separated AGENT:MODEL to replace the trial checks' agents (-a).
+    default: ""
+  attempts:
+    description: Attempts per agent, and samples per judge (-k).
+    default: "1"
+  judge-agent:
+    description: Agent for agent judges (--judge-agent). Defaults to the dataset's.
+    default: ""
+  judge-model:
+    description: Model for judges (--judge-model). Defaults to the dataset's.
+    default: ""
+  name:
+    description: The artifact's name, and the key of the pull request comment.
+    default: check
+  title:
+    description: The comment's title, such as Validation or Review.
+    default: Harbor checks
+  footer:
+    description: Markdown at the end of the comment, such as a table of the slash commands.
+    default: ""
+  pr:
+    description: The pull request's number. Defaults to the event's.
+    default: ""
+outputs:
+  outcome:
+    description: pass, fail, error or skipped.
+    value: ${{ steps.check.outputs.outcome }}
+  artifact:
+    description: The artifact's name.
+    value: ${{ steps.check.outputs.artifact }}
+runs:
+  using: composite
+  steps:
+    - name: Check the runner and inputs
+      shell: bash
+      env:
+        OS: ${{ runner.os }}
+        HEAD_SHA: ${{ inputs.head-sha }}
+        BASE_SHA: ${{ inputs.base-sha }}
+        NAME: ${{ inputs.name }}
+      run: |
+        # Windows runs programs from the working directory, the checkout.
+        if [[ "$OS" != Linux ]]; then
+          echo "check runs on Linux runners only." >&2
+          exit 1
+        fi
+        for sha in "$HEAD_SHA" "$BASE_SHA"; do
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "head-sha and base-sha must be full commit SHAs." >&2
+            exit 1
+          fi
+        done
+        if [[ ! "$NAME" =~ ^[A-Za-z0-9_.-]{1,64}$ ]]; then
+          echo "name must be letters, digits, '.', '_' or '-'." >&2
+          exit 1
+        fi
+
+    - name: Check out the pull request's head
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ inputs.head-sha }}
+        path: .harbor-check/pr
+        # The base commit and the merge base, for the diff.
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Find changed tasks
+      id: tasks
+      shell: bash
+      working-directory: .harbor-check/pr
+      env:
+        TASKS: ${{ inputs.tasks }}
+        DATASET: ${{ inputs.dataset }}
+        BASE_SHA: ${{ inputs.base-sha }}
+        LIB: ${{ github.action_path }}/../lib
+      run: |
+        set -euo pipefail
+        # The base commit beside the head: Harbor's version and configuration
+        # come only from here. A reused workspace may still have one.
+        git worktree remove --force ../base 2>/dev/null || true
+        git worktree prune
+        git worktree add --quiet --detach ../base "$BASE_SHA"
+        if [[ "$DATASET" == /* || "$DATASET" == *..* || ! -f "../base/$DATASET" ]]; then
+          echo "$DATASET is not a file on the base commit." >&2
+          exit 1
+        fi
+        list="$RUNNER_TEMP/harbor-check-tasks"
+        python3 -I "$LIB/changed_tasks.py" --tasks "$TASKS" --base "$BASE_SHA" --output "$list"
+        count="$(tr -cd '\0' < "$list" | wc -c)"
+        skip=""
+        if [[ "$count" == 0 ]]; then
+          skip=no-tasks
+        elif [[ -z "${HARBOR_API_KEY:-}" ]]; then
+          skip=no-key
+        fi
+        {
+          echo "list=$list"
+          echo "skip=$skip"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Resolve the Harbor version
+      if: steps.tasks.outputs.skip == ''
+      id: version
+      shell: bash
+      working-directory: .harbor-check/base
+      env:
+        HARBOR_VERSION: ${{ inputs.harbor-version }}
+        LIB: ${{ github.action_path }}/../lib
+      run: |
+        set -euo pipefail
+        package="$(python3 -I "$LIB/harbor_package.py" --version="$HARBOR_VERSION" \
+          --version-file .github/harbor-version)"
+        echo "package=$package" >> "$GITHUB_OUTPUT"
+
+    - name: Set up uv
+      if: steps.tasks.outputs.skip == ''
+      uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      with:
+        version: "0.13.7"
+        # A cache another pull request workflow saved could replace Harbor.
+        enable-cache: false
+
+    - name: Install Harbor
+      if: steps.tasks.outputs.skip == ''
+      shell: bash
+      env:
+        PACKAGE: ${{ steps.version.outputs.package }}
+      # --no-config: never read uv settings from a checkout.
+      run: uv tool install --no-config --python 3.12 "$PACKAGE"
+
+    - name: Run harbor check
+      id: check
+      shell: bash
+      env:
+        SKIP: ${{ steps.tasks.outputs.skip }}
+        LIST: ${{ steps.tasks.outputs.list }}
+        CHECKS: ${{ inputs.checks }}
+        HEAD_SHA: ${{ inputs.head-sha }}
+        DATASET: ${{ github.workspace }}/.harbor-check/base/${{ inputs.dataset }}
+        PR_ROOT: ${{ github.workspace }}/.harbor-check/pr
+        BASE_ROOT: ${{ github.workspace }}/.harbor-check/base
+        ORG: ${{ inputs.org }}
+        STORED_SECRETS: ${{ inputs.stored-secrets }}
+        AGENTS: ${{ inputs.agents }}
+        ATTEMPTS: ${{ inputs.attempts }}
+        JUDGE_AGENT: ${{ inputs.judge-agent }}
+        JUDGE_MODEL: ${{ inputs.judge-model }}
+        NAME: ${{ inputs.name }}
+        TITLE: ${{ inputs.title }}
+        FOOTER: ${{ inputs.footer }}
+        PR: ${{ inputs.pr }}
+        OUT: ${{ runner.temp }}/harbor-check/${{ inputs.name }}
+        LIB: ${{ github.action_path }}/../lib
+      # From the base worktree, with the tasks by absolute path: harbor never
+      # looks for configuration in the pull request's checkout.
+      run: python3 -I "$LIB/check.py"
+
+    - name: Upload the report
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ runner.temp }}/harbor-check/${{ inputs.name }}
+        if-no-files-found: error
