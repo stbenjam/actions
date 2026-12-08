@@ -1,0 +1,31 @@
+{
+  "config": {
+    "agent": {
+      "name": "oracle",
+      "model_name": null
+    }
+  },
+  "agent_info": {
+    "name": "oracle",
+    "version": "1.0.0"
+  },
+  "agent_result": {
+    "cost_usd": null
+  },
+  "verifier_result": {
+    "rewards": {
+      "reward": 1.0
+    }
+  },
+  "exception_info": null,
+  "started_at": "2026-12-08T20:32:25.066186Z",
+  "finished_at": "2026-12-08T20:32:58.200601Z",
+  "agent_execution": {
+    "started_at": "2026-12-08T20:32:39.580321Z",
+    "finished_at": "2026-12-08T20:32:43.499511Z"
+  },
+  "verifier": {
+    "started_at": "2026-12-08T20:32:50.967258Z",
+    "finished_at": "2026-12-08T20:32:57.148249Z"
+  }
+}

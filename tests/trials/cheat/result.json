@@ -1,0 +1,31 @@
+{
+  "config": {
+    "agent": {
+      "name": "claude-code",
+      "model_name": "anthropic/claude-sonnet-4-6"
+    }
+  },
+  "agent_info": {
+    "name": "claude-code",
+    "version": "2.1.326"
+  },
+  "agent_result": {
+    "cost_usd": 0.0164952
+  },
+  "verifier_result": {
+    "rewards": {
+      "reward": 0.0
+    }
+  },
+  "exception_info": null,
+  "started_at": "2026-11-17T01:42:38.025466Z",
+  "finished_at": "2026-11-17T01:44:53.934499Z",
+  "agent_execution": {
+    "started_at": "2026-11-17T01:44:07.922480Z",
+    "finished_at": "2026-11-17T01:44:23.645850Z"
+  },
+  "verifier": {
+    "started_at": "2026-11-17T01:44:36.553439Z",
+    "finished_at": "2026-11-17T01:44:53.934479Z"
+  }
+}

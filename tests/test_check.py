@@ -9,10 +9,12 @@ from pathlib import Path
 LIB = Path(__file__).resolve().parents[1] / "lib"
 sys.path.insert(0, str(LIB))
 
-from check import harbor_args, pull_request, skip_reason, trial_flags  # noqa: E402
+from check import harbor_args, pull_request, skip_reason, trial_dirs, trial_flags, trial_summary  # noqa: E402
 
 SHA = "0123456789abcdef0123456789abcdef01234567"
-REPORT = Path(__file__).resolve().parent / "reports" / "fail.json"
+TESTS = Path(__file__).resolve().parent
+REPORT = TESTS / "reports" / "fail.json"
+TRIALS = TESTS / "trials"
 
 
 class ArgsTest(unittest.TestCase):
@@ -87,6 +89,71 @@ class ArgsTest(unittest.TestCase):
         self.assertIn("with a slash command", skip_reason("no-key", ""))
 
 
+class TrialsTest(unittest.TestCase):
+    def test_summaries(self) -> None:
+        self.assertEqual(
+            trial_summary(str(TRIALS / "cheat")),
+            {
+                "agent": "claude-code",
+                "model": "anthropic/claude-sonnet-4-6",
+                "version": "2.1.326",
+                "reward": 0.0,
+                "agent_sec": 15.72337,
+                "verifier_sec": 17.38104,
+                "cost_usd": 0.0164952,
+                "exception": None,
+                "started_at": "2026-11-17T01:42:38.025466Z",
+            },
+        )
+        oracle = trial_summary(str(TRIALS / "oracle"))
+        self.assertEqual(
+            (oracle["agent"], oracle["model"], oracle["reward"], oracle["cost_usd"]),
+            ("oracle", None, 1.0, None),
+        )
+        error = trial_summary(str(TRIALS / "nop-error"))
+        self.assertEqual(
+            (error["exception"], error["reward"], error["agent_sec"]), ("CancelledError", None, None)
+        )
+
+    def test_bad_results(self) -> None:
+        self.assertIsNone(trial_summary(str(TRIALS / "missing")))
+        self.assertIsNone(trial_summary("relative/trial"))
+        with tempfile.TemporaryDirectory() as tmp:
+            trial = Path(tmp)
+            (trial / "result.json").write_text("[1]")
+            self.assertIsNone(trial_summary(tmp))
+            (trial / "result.json").write_text("{not json")
+            self.assertIsNone(trial_summary(tmp))
+            payload = {
+                "config": {"agent": {"name": 7, "model_name": "x" * 500}},
+                "verifier_result": {"rewards": {"reward": True}},
+                "agent_result": {"cost_usd": "1"},
+                "agent_execution": {"started_at": "yesterday", "finished_at": None},
+            }
+            (trial / "result.json").write_text(json.dumps(payload))
+            summary = trial_summary(tmp)
+            self.assertEqual(
+                (summary["agent"], summary["reward"], summary["cost_usd"], summary["agent_sec"]),
+                (None, None, None, None),
+            )
+            self.assertEqual(len(summary["model"]), 200)
+            # A trial can't point the runner at another file.
+            (trial / "result.json").unlink()
+            (trial / "result.json").symlink_to(TRIALS / "cheat" / "result.json")
+            self.assertIsNone(trial_summary(tmp))
+
+    def test_trial_dirs(self) -> None:
+        report = json.loads((TESTS / "reports" / "steps.json").read_text())
+        self.assertEqual(
+            trial_dirs(report),
+            [
+                "/home/runner/.cache/harbor/checks/jobs/cheat-1/trial-a",
+                "/home/runner/.cache/harbor/checks/jobs/cheat-1/trial-b",
+                "/home/runner/.cache/harbor/checks/jobs/oracle-1/trial-c",
+            ],
+        )
+
+
 class MainTest(unittest.TestCase):
     """check.py end to end, with a fake harbor on PATH."""
 
@@ -158,6 +225,31 @@ class MainTest(unittest.TestCase):
         token = lines[start].split("::")[2]
         self.assertIn(f"::{token}::", lines[start + 1 :])
         self.assertIn("outcome<<", self.outputs.read_text())
+
+    def test_trials_json_and_title(self) -> None:
+        # A report whose cheat trial's directory is on the runner.
+        report = json.loads((TESTS / "reports" / "steps.json").read_text())
+        trial = str(TRIALS / "cheat")
+        cheat = report["subjects"][0]["results"][0]
+        report["subjects"][0]["results"] = [cheat]
+        cheat["trials"] = [trial]
+        cheat["findings"][0]["details"]["trial_dirs"] = [trial]
+        cheat["analyses"][0]["path"] = trial
+        path = Path(self.dir.name, "report.json")
+        path.write_text(json.dumps(report))
+        self.harbor(f'while [ "$1" != --output ]; do shift; done\ncp {path} "$2"\nexit 1')
+        done, meta = self.run_check(TITLE="")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(meta["title"], "Cheating Agent Trial Results")
+        trials = json.loads((self.out / "trials.json").read_text())
+        self.assertEqual(list(trials), [trial])
+        self.assertEqual(trials[trial]["agent"], "claude-code")
+        text = (self.out / "comment.md").read_text()
+        self.assertIn("**Cheating Agent Trial Results**", text)
+        self.assertIn(
+            "(<code>claude-code</code>)<br><sub><code>version=2.1.326</code></sub> | ✅<br><sub>16s · 1.6¢</sub> |",
+            text,
+        )
 
     def test_no_report_is_an_error(self) -> None:
         self.harbor("echo usage >&2\nexit 2")

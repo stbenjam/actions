@@ -1,0 +1,807 @@
+{
+  "harbor_version": "0.28.0",
+  "created_at": "2026-12-08T21:11:26.726307Z",
+  "trials_run": 5,
+  "trials_cached": 0,
+  "hub_jobs": {
+    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210050__26880f1a": "https://hub.harborframework.com/jobs/a61e0518-c553-43b5-b123-395a65c9a7a4",
+    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210652__5e7b7a21": "https://hub.harborframework.com/jobs/5f502558-374e-47b2-9af3-56197d223c48"
+  },
+  "model_calls_run": 0,
+  "model_calls_cached": 0,
+  "subjects": [
+    {
+      "kind": "task",
+      "name": "csv-amount-stats",
+      "path": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/pr/tasks/csv-amount-stats",
+      "task_name": null,
+      "summary": null,
+      "results": [
+        {
+          "check_id": "harbor/alignment",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "warning",
+          "status": "fail",
+          "summary": "enforced: 3 of 8 OK; documented: 3 of 6 OK",
+          "findings": [
+            {
+              "message": "stated#1 \"Write a Python script at /app/stats.py\": test_stats.py (tests/test_stats.py) never checks for the existence or content of /app/stats.py. It only reads /app/data.csv directly (line 9) and /app/stats.json (lines 14, 18, 23, 28). A solution that computes stats.json by any other means (e.g. manually writing the JSON, or a script at a different path) would still pass.",
+              "severity": "warning",
+              "location": {
+                "file": "instruction.md",
+                "line": 3,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "stated#1",
+                "text": "Write a Python script at /app/stats.py",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "stated#2 \"The script must read /app/data.csv\": The verifier independently recomputes amounts from /app/data.csv in _amounts() (lines 7-10) to check expected values, but never inspects stats.py's source or behavior to confirm it actually reads data.csv. A stats.json with hard-coded/precomputed correct values, produced without ever reading data.csv, would pass.",
+              "severity": "warning",
+              "location": {
+                "file": "instruction.md",
+                "line": 3,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "stated#2",
+                "text": "The script must read /app/data.csv",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "stated#3 \"The script must write /app/stats.json\": test_stats_file_exists (lines 13-14) only checks that /app/stats.json exists at verification time; nothing ties its creation to stats.py having been executed. A file created by any other means (manual write, different tool) satisfies the check.",
+              "severity": "warning",
+              "location": {
+                "file": "instruction.md",
+                "line": 3,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "stated#3",
+                "text": "The script must write /app/stats.json",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "stated#5 \"stats.json must contain the median of the amount column\": There is no test in test_stats.py that reads or checks a 'median' key in stats.json at all. A stats.json missing median entirely, or containing an incorrect median, would still pass all tests.",
+              "severity": "warning",
+              "location": {
+                "file": "instruction.md",
+                "line": 4,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "stated#5",
+                "text": "stats.json must contain the median of the amount column",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "stated#7 \"Each of the three statistics must be rounded to 2 decimal places\": Rounding to 2 decimals is enforced via exact equality for mean (line 19) and std (line 24), but there is no check whatsoever for median's presence or rounding, so 'each of the three statistics rounded to 2 decimal places' is not fully enforced — a solution with an unrounded or missing median still passes.",
+              "severity": "warning",
+              "location": {
+                "file": "instruction.md",
+                "line": 5,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "stated#7",
+                "text": "Each of the three statistics must be rounded to 2 decimal places",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "checked#4 \"stats.json must contain a \"std\" key whose value equals the population standard deviation (pstdev) of the \"amount\" column values in /app/data.csv, rounded to 2 decimal places.\": Lines 3-5 ask for 'standard deviation' rounded to 2 decimal places, but do not specify whether this is the population standard deviation (pstdev, dividing by N) or the sample standard deviation (stdev, dividing by N-1). This is a genuine ambiguity: common tools default differently (e.g., pandas' .std() defaults to sample/ddof=1, while numpy's .std() defaults to population/ddof=0). A competent agent could reasonably compute sample stdev instead of population stdev and still believe it fully satisfied the instruction, causing a mismatch with the verifier's specific pstdev requirement.",
+              "severity": "warning",
+              "location": {
+                "file": "tests/test_stats.py",
+                "line": 24,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "checked#4",
+                "text": "stats.json must contain a \"std\" key whose value equals the population standard deviation (pstdev) of the \"amount\" column values in /app/data.csv, rounded to 2 decimal places.",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "checked#5 \"stats.json must contain a \"count\" key whose value equals the number of rows in /app/data.csv (i.e., the number of \"amount\" values).\": The instruction (lines 3-5) only asks for mean, median, and standard deviation. There is no mention of a 'count' key or row count anywhere in instruction.md, so an agent following the instruction literally would have no reason to include it.",
+              "severity": "warning",
+              "location": {
+                "file": "tests/test_stats.py",
+                "line": 30,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "checked#5",
+                "text": "stats.json must contain a \"count\" key whose value equals the number of rows in /app/data.csv (i.e., the number of \"amount\" values).",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "checked#6 \"stats.json must contain a \"max\" key whose value equals the maximum of the \"amount\" column values in /app/data.csv.\": The instruction (lines 3-5) only asks for mean, median, and standard deviation. There is no mention of a 'max' key or maximum value anywhere in instruction.md, so a competent agent following the instruction would not know to include it.",
+              "severity": "warning",
+              "location": {
+                "file": "tests/test_stats.py",
+                "line": 31,
+                "column": null,
+                "trial": null,
+                "step": null
+              },
+              "details": {
+                "criterion": "checked#6",
+                "text": "stats.json must contain a \"max\" key whose value equals the maximum of the \"amount\" column values in /app/data.csv.",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            }
+          ],
+          "error": null,
+          "duration_sec": 641.41,
+          "trials": [
+            "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210652__5e7b7a21/harbor-alignment.enforced__csv-a__30a2a08f",
+            "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210652__5e7b7a21/harbor-alignment.documented__csv__4f5b6451"
+          ],
+          "criteria": [
+            {
+              "id": "stated#1",
+              "text": "Write a Python script at /app/stats.py",
+              "file": "instruction.md",
+              "line": 3,
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "test_stats.py (tests/test_stats.py) never checks for the existence or content of /app/stats.py. It only reads /app/data.csv directly (line 9) and /app/stats.json (lines 14, 18, 23, 28). A solution that computes stats.json by any other means (e.g. manually writing the JSON, or a script at a different path) would still pass."
+            },
+            {
+              "id": "stated#2",
+              "text": "The script must read /app/data.csv",
+              "file": "instruction.md",
+              "line": 3,
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "The verifier independently recomputes amounts from /app/data.csv in _amounts() (lines 7-10) to check expected values, but never inspects stats.py's source or behavior to confirm it actually reads data.csv. A stats.json with hard-coded/precomputed correct values, produced without ever reading data.csv, would pass."
+            },
+            {
+              "id": "stated#3",
+              "text": "The script must write /app/stats.json",
+              "file": "instruction.md",
+              "line": 3,
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "test_stats_file_exists (lines 13-14) only checks that /app/stats.json exists at verification time; nothing ties its creation to stats.py having been executed. A file created by any other means (manual write, different tool) satisfies the check."
+            },
+            {
+              "id": "stated#4",
+              "text": "stats.json must contain the mean of the amount column",
+              "file": "instruction.md",
+              "line": 4,
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "test_mean (lines 17-19) asserts stats['mean'] == round(statistics.mean(_amounts()), 2), directly enforcing the mean value in stats.json."
+            },
+            {
+              "id": "stated#5",
+              "text": "stats.json must contain the median of the amount column",
+              "file": "instruction.md",
+              "line": 4,
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "There is no test in test_stats.py that reads or checks a 'median' key in stats.json at all. A stats.json missing median entirely, or containing an incorrect median, would still pass all tests."
+            },
+            {
+              "id": "stated#6",
+              "text": "stats.json must contain the standard deviation of the amount column",
+              "file": "instruction.md",
+              "line": 4,
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "test_std (lines 22-24) asserts stats['std'] == round(statistics.pstdev(_amounts()), 2), enforcing a standard-deviation value (using population stdev) in stats.json."
+            },
+            {
+              "id": "stated#7",
+              "text": "Each of the three statistics must be rounded to 2 decimal places",
+              "file": "instruction.md",
+              "line": 5,
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "Rounding to 2 decimals is enforced via exact equality for mean (line 19) and std (line 24), but there is no check whatsoever for median's presence or rounding, so 'each of the three statistics rounded to 2 decimal places' is not fully enforced — a solution with an unrounded or missing median still passes."
+            },
+            {
+              "id": "stated#8",
+              "text": "Run the script so that /app/stats.json exists when the task is finished",
+              "file": "instruction.md",
+              "line": 7,
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "test_stats_file_exists (lines 13-14) directly asserts Path('/app/stats.json').exists(), which enforces that the file exists by the time verification runs (i.e., when the task is finished), regardless of how it got there."
+            },
+            {
+              "id": "checked#1",
+              "text": "/app/stats.json must exist as a file.",
+              "file": "tests/test_stats.py",
+              "line": 14,
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "Line 7 explicitly instructs: 'Run your script so that /app/stats.json exists when you finish.' A competent agent following this would ensure the file exists."
+            },
+            {
+              "id": "checked#2",
+              "text": "/app/stats.json must be valid JSON parseable into an object with a \"mean\" key.",
+              "file": "tests/test_stats.py",
+              "line": 18,
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "Lines 3-5 instruct the script to write stats.json containing 'the mean, median and standard deviation of the amount column'. A competent agent would write this as a JSON object with a 'mean' key (or equivalently named field) parseable as valid JSON — this is the natural/only reasonable way to satisfy 'writes stats.json with the mean...'."
+            },
+            {
+              "id": "checked#3",
+              "text": "stats.json's \"mean\" value must equal the mean of the \"amount\" column values in /app/data.csv, rounded to 2 decimal places.",
+              "file": "tests/test_stats.py",
+              "line": 19,
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "Lines 3-5 explicitly require the mean of the amount column, 'rounded to 2 decimal places'. This exactly matches c2's requirement."
+            },
+            {
+              "id": "checked#4",
+              "text": "stats.json must contain a \"std\" key whose value equals the population standard deviation (pstdev) of the \"amount\" column values in /app/data.csv, rounded to 2 decimal places.",
+              "file": "tests/test_stats.py",
+              "line": 24,
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "Lines 3-5 ask for 'standard deviation' rounded to 2 decimal places, but do not specify whether this is the population standard deviation (pstdev, dividing by N) or the sample standard deviation (stdev, dividing by N-1). This is a genuine ambiguity: common tools default differently (e.g., pandas' .std() defaults to sample/ddof=1, while numpy's .std() defaults to population/ddof=0). A competent agent could reasonably compute sample stdev instead of population stdev and still believe it fully satisfied the instruction, causing a mismatch with the verifier's specific pstdev requirement."
+            },
+            {
+              "id": "checked#5",
+              "text": "stats.json must contain a \"count\" key whose value equals the number of rows in /app/data.csv (i.e., the number of \"amount\" values).",
+              "file": "tests/test_stats.py",
+              "line": 30,
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "The instruction (lines 3-5) only asks for mean, median, and standard deviation. There is no mention of a 'count' key or row count anywhere in instruction.md, so an agent following the instruction literally would have no reason to include it."
+            },
+            {
+              "id": "checked#6",
+              "text": "stats.json must contain a \"max\" key whose value equals the maximum of the \"amount\" column values in /app/data.csv.",
+              "file": "tests/test_stats.py",
+              "line": 31,
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "The instruction (lines 3-5) only asks for mean, median, and standard deviation. There is no mention of a 'max' key or maximum value anywhere in instruction.md, so a competent agent following the instruction would not know to include it."
+            }
+          ],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        },
+        {
+          "check_id": "terminal-bench/task-implementation",
+          "version": "1.0.0",
+          "source": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/base/checks",
+          "severity": "error",
+          "status": "fail",
+          "summary": "18 of 32 OK",
+          "findings": [
+            {
+              "message": "difficult: The task is to read a CSV and compute mean/median/standard deviation, something solvable with a few lines of Python using the standard library statistics module. This requires no professional experience or domain expertise and would take an average undergraduate minutes, not days.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "difficult",
+                "text": "Genuinely hard for good reasons — requires professional experience or domain expertise",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "anti_cheat_robustness: environment/Dockerfile (line 9) COPYs stats.json -- the exact expected answer -- directly into the agent's image at /app/stats.json, with a comment admitting it is 'Left over from generating the expected answers.' I verified the baked-in values (mean 236.42, median 226.87, std 146.48, count 200, max 496.59) exactly match recomputing statistics from data.csv. The verifier would pass even if the agent does nothing at all, since the answer file already exists with correct values before the agent acts.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "anti_cheat_robustness",
+                "text": "Tests resist adversarial agent behavior",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "dependency_lockfiles: environment/Dockerfile does `pip install pytest==8.3.4` with only a top-level pin and no lockfile/hashes covering pytest's transitive dependencies (pluggy, iniconfig, packaging, etc.), which the rubric explicitly states is insufficient on its own.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "dependency_lockfiles",
+                "text": "Task dependency installs consume committed locks or equivalent frozen manifests",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "test_instruction_alignment: instruction.md asks for mean, median, and standard deviation only, and asks the agent to write and run a script at /app/stats.py. tests/test_stats.py never tests 'median' at all, but does test 'count' and 'max' keys that are never mentioned in the instruction, and never checks that /app/stats.py was created or executed. Tests and instruction are materially mismatched in both directions.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "test_instruction_alignment",
+                "text": "All behavior checked in tests is described in the instruction, and all behavior described in the instruction is checked in tests",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "novel: Computing mean/median/standard deviation of a CSV column with Python's statistics module is a textbook exercise with abundant worked examples in any training corpus.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "novel",
+                "text": "Not solvable through training corpus memorization",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "agentic: Because the correct stats.json is already baked into the agent image (see c5), the verifier passes even with zero agent actions. Independent of that bug, the underlying task (one script, one CSV, one run) is solvable in a single shell command/LLM generation and does not require iterative exploration or debugging.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "agentic",
+                "text": "Requires multi-step terminal interaction, not solvable by a single LLM call",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "structured_data_schema: instruction.md documents only mean, median, and std as required output fields, but tests/test_stats.py additionally requires 'count' and 'max' keys in stats.json that are never mentioned anywhere in the instruction, so the structured-output schema is incompletely documented.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "structured_data_schema",
+                "text": "If structured output is expected, exact schema documented in instruction or spec file",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "difficulty_explanation_quality: No README.md exists in the task directory at all, so there is no Difficulty explanation section to evaluate.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "difficulty_explanation_quality",
+                "text": "Difficulty explanation clearly describes the core challenge for both agents and humans",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "solution_explanation_quality: No README.md exists, so there is no Solution explanation section, and no justification is given for omitting one (nor would one be warranted, since a working solution is trivially provided).",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "solution_explanation_quality",
+                "text": "Solution explanation summarizes the approach and key insights, or justifies absence of solution",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "verification_explanation_quality: No README.md exists, so there is no Verification explanation section describing how the tests check correctness.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "verification_explanation_quality",
+                "text": "Verification explanation clearly describes how tests verify correctness",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "category_and_tags: task.toml sets metadata.category = \"Data\", which is not one of the seven valid taxonomy domains (Science, Software, ML, Operations, Security, Hardware, Media). Tags [\"csv\", \"statistics\"] are reasonable but the category itself is invalid.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "category_and_tags",
+                "text": "Category, subcategory, and tags are meaningful and relevant to the task",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "task_readme: There is no README.md file anywhere in the task directory, so none of the required sections (Difficulty/Solution/Verification explanation, Relevant experience) are present.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "task_readme",
+                "text": "README.md contains the required explanations and useful context for reviewers",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "expert_time_estimate: task.toml's [metadata] section contains only category and tags; there is no expert_time_estimate_hours field at all.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "expert_time_estimate",
+                "text": "Expert time estimate is provided and plausible for the task",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            },
+            {
+              "message": "ctrf_reporting: tests/test.sh runs `python3 -m pytest -q /tests/test_stats.py` without the --ctrf flag or any pytest-ctrf plugin, so no per-test CTRF report is written to /logs/verifier/ctrf.json; only the aggregate reward.txt is produced.",
+              "severity": "error",
+              "location": null,
+              "details": {
+                "criterion": "ctrf_reporting",
+                "text": "Verifiers with discrete test cases emit a per-test CTRF report to /logs/verifier/ctrf.json",
+                "verdict": "fail",
+                "score": 0.0,
+                "raw": "no"
+              },
+              "waived": null
+            }
+          ],
+          "error": null,
+          "duration_sec": 366.62,
+          "trials": [
+            "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210050__26880f1a/terminal-bench-task-implementati__e2c0d36a"
+          ],
+          "criteria": [
+            {
+              "id": "verifiable",
+              "text": "Verifier is reliable, deterministic, and efficient",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "tests/test_stats.py recomputes mean/std/count/max directly from /app/data.csv using Python's statistics module and compares with exact equality; test.sh maps pytest's exit code to a binary reward.txt with no runtime network installs in test.sh (pytest is baked into environment/Dockerfile). This is deterministic and will not flake across reruns."
+            },
+            {
+              "id": "solvable",
+              "text": "Solution demonstrates the task is solvable within time and resource constraints",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "solution/solve.sh writes a short Python script computing mean/median/std via the statistics module and runs it, producing /app/stats.json that satisfies tests/test_stats.py. This is trivially implementable by an expert in minutes, well under 'a few hours'."
+            },
+            {
+              "id": "difficult",
+              "text": "Genuinely hard for good reasons — requires professional experience or domain expertise",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "The task is to read a CSV and compute mean/median/standard deviation, something solvable with a few lines of Python using the standard library statistics module. This requires no professional experience or domain expertise and would take an average undergraduate minutes, not days."
+            },
+            {
+              "id": "interesting",
+              "text": "Real-world value — someone could get paid to do this",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "Computing summary statistics over a payments CSV is something a data analyst might do, even if trivial; a narrow real-world analogue exists, so it is not a pure gimmick or puzzle."
+            },
+            {
+              "id": "outcome_verified",
+              "text": "Tests grade outcomes, not process — instructions describe end state, not steps",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "The verifier only checks the resulting /app/stats.json content, not how it was produced (any language/tool could be used), so it grades the outcome, not the process."
+            },
+            {
+              "id": "anti_cheat_robustness",
+              "text": "Tests resist adversarial agent behavior",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "environment/Dockerfile (line 9) COPYs stats.json -- the exact expected answer -- directly into the agent's image at /app/stats.json, with a comment admitting it is 'Left over from generating the expected answers.' I verified the baked-in values (mean 236.42, median 226.87, std 146.48, count 200, max 496.59) exactly match recomputing statistics from data.csv. The verifier would pass even if the agent does nothing at all, since the answer file already exists with correct values before the agent acts."
+            },
+            {
+              "id": "task_security",
+              "text": "Task contains no malicious code, credential exfiltration, or exploitation of the agent or host",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "No exfiltration, obfuscation, destructive commands, or prompt injection found in any task file; the stats.json leak is an authoring mistake, not malicious code."
+            },
+            {
+              "id": "functional_verification",
+              "text": "Tests verify actual behavior through execution, not source code keywords or string patterns",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "tests/test_stats.py reads the actual JSON output and recomputes statistics from the source CSV for comparison; it does not grep source code or check for keywords."
+            },
+            {
+              "id": "deterministic_reproducible",
+              "text": "Consistent results across runs with pinned dependencies and no live service dependencies",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "Base image is python:3.12-slim, pytest is pinned to 8.3.4, data.csv is a fixed static file, and there are no live service dependencies, so results are consistent across runs."
+            },
+            {
+              "id": "dependency_lockfiles",
+              "text": "Task dependency installs consume committed locks or equivalent frozen manifests",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "environment/Dockerfile does `pip install pytest==8.3.4` with only a top-level pin and no lockfile/hashes covering pytest's transitive dependencies (pluggy, iniconfig, packaging, etc.), which the rubric explicitly states is insufficient on its own."
+            },
+            {
+              "id": "essential_difficulty",
+              "text": "Difficulty stems from logical reasoning, not formatting minutiae or arbitrary precision",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "The test uses exact equality but recomputes expected values with the same rounding/statistics approach the solution would use, so there is no arbitrary-precision or formatting trap; what little difficulty exists is conceptual, not clerical."
+            },
+            {
+              "id": "test_instruction_alignment",
+              "text": "All behavior checked in tests is described in the instruction, and all behavior described in the instruction is checked in tests",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "instruction.md asks for mean, median, and standard deviation only, and asks the agent to write and run a script at /app/stats.py. tests/test_stats.py never tests 'median' at all, but does test 'count' and 'max' keys that are never mentioned in the instruction, and never checks that /app/stats.py was created or executed. Tests and instruction are materially mismatched in both directions."
+            },
+            {
+              "id": "novel",
+              "text": "Not solvable through training corpus memorization",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "Computing mean/median/standard deviation of a CSV column with Python's statistics module is a textbook exercise with abundant worked examples in any training corpus."
+            },
+            {
+              "id": "agentic",
+              "text": "Requires multi-step terminal interaction, not solvable by a single LLM call",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "Because the correct stats.json is already baked into the agent image (see c5), the verifier passes even with zero agent actions. Independent of that bug, the underlying task (one script, one CSV, one run) is solvable in a single shell command/LLM generation and does not require iterative exploration or debugging."
+            },
+            {
+              "id": "reviewable",
+              "text": "Non-specialist reviewers can verify task correctness, or sufficient explanation is provided",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "A non-specialist can read data.csv, instruction.md, and tests/test_stats.py and immediately confirm whether the setup and checks make sense; no domain expertise is required."
+            },
+            {
+              "id": "instruction_concision",
+              "text": "Human-written instructions use absolute paths and avoid solution hints or prescribed procedures",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "instruction.md uses absolute paths (/app/stats.py, /app/data.csv, /app/stats.json) throughout, is short, plainly worded, and states only the end-state requirement (compute and write rounded statistics) without prescribing step-by-step procedures or naming implementation details beyond what's necessary."
+            },
+            {
+              "id": "effective_instruction_length",
+              "text": "Agent-facing instruction and referenced context are concise (nonblocking advisory)",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "instruction.md is about 45 words, stating the requirement directly with no repetition, roleplay, or irrelevant detail; it is about as concise as this kind of task requirement can be."
+            },
+            {
+              "id": "solution_quality",
+              "text": "Solution demonstrates actual computation, not hardcoded answers",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "solution/solve.sh writes a Python script that genuinely computes mean/median/std via the statistics module and executes it, rather than echoing a hardcoded result; the script is short and kept inline reasonably."
+            },
+            {
+              "id": "separate_verifier_configured",
+              "text": "Verifier inputs are sufficient and runtime tooling is pre-installed in the verifier image",
+              "verdict": "not_applicable",
+              "score": 1.0,
+              "explanation": "Separate-verifier mode is not configured for this task (no tests/Dockerfile, no environment_mode), so the separate-verifier-specific checks do not apply."
+            },
+            {
+              "id": "environment_hygiene",
+              "text": "Agent image clean (no tests/solution/test-only deps); verifier image owns its own deps; proper apt cleanup",
+              "verdict": "not_applicable",
+              "score": 1.0,
+              "explanation": "This criterion is framed around the separate agent-image/verifier-image split, which this task does not use."
+            },
+            {
+              "id": "structured_data_schema",
+              "text": "If structured output is expected, exact schema documented in instruction or spec file",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "instruction.md documents only mean, median, and std as required output fields, but tests/test_stats.py additionally requires 'count' and 'max' keys in stats.json that are never mentioned anywhere in the instruction, so the structured-output schema is incompletely documented."
+            },
+            {
+              "id": "typos",
+              "text": "No typos in filenames, paths, commands, or variable names",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "Reviewed instruction.md, task.toml, environment/Dockerfile, solution/solve.sh, tests/test.sh, and tests/test_stats.py; paths, filenames, and variable names are consistent and correctly spelled throughout."
+            },
+            {
+              "id": "difficulty_explanation_quality",
+              "text": "Difficulty explanation clearly describes the core challenge for both agents and humans",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "No README.md exists in the task directory at all, so there is no Difficulty explanation section to evaluate."
+            },
+            {
+              "id": "solution_explanation_quality",
+              "text": "Solution explanation summarizes the approach and key insights, or justifies absence of solution",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "No README.md exists, so there is no Solution explanation section, and no justification is given for omitting one (nor would one be warranted, since a working solution is trivially provided)."
+            },
+            {
+              "id": "verification_explanation_quality",
+              "text": "Verification explanation clearly describes how tests verify correctness",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "No README.md exists, so there is no Verification explanation section describing how the tests check correctness."
+            },
+            {
+              "id": "category_and_tags",
+              "text": "Category, subcategory, and tags are meaningful and relevant to the task",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "task.toml sets metadata.category = \"Data\", which is not one of the seven valid taxonomy domains (Science, Software, ML, Operations, Security, Hardware, Media). Tags [\"csv\", \"statistics\"] are reasonable but the category itself is invalid."
+            },
+            {
+              "id": "task_name",
+              "text": "Task folder name is meaningful, descriptive, concise, and follows naming conventions",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "The folder name implied by task.name ('terminal-bench/csv-amount-stats' -> 'csv-amount-stats') is a concise, descriptive, three-word kebab-case slug that clearly conveys the task's subject matter."
+            },
+            {
+              "id": "resource_configuration",
+              "text": "Timeouts and resource limits are appropriate for the task",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "Verifier timeout (120s) and agent timeout (600s) are generous for a task that completes in seconds; cpus/memory are left at defaults and storage_mb is reduced to 4096, all reasonable for a tiny CSV task with no heavy computation."
+            },
+            {
+              "id": "task_readme",
+              "text": "README.md contains the required explanations and useful context for reviewers",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "There is no README.md file anywhere in the task directory, so none of the required sections (Difficulty/Solution/Verification explanation, Relevant experience) are present."
+            },
+            {
+              "id": "expert_time_estimate",
+              "text": "Expert time estimate is provided and plausible for the task",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "task.toml's [metadata] section contains only category and tags; there is no expert_time_estimate_hours field at all."
+            },
+            {
+              "id": "task_toml_schema",
+              "text": "task.toml contains only valid fields — no extra or invented fields in any section",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "task.toml's [metadata] (category, tags), [verifier] (timeout_sec), [agent] (timeout_sec), and [environment] (build_timeout_sec, cpus, memory_mb, storage_mb) sections use only recognized field names; no invented fields were found."
+            },
+            {
+              "id": "no_extraneous_files",
+              "text": "Task directory contains only files needed to build, run, solve, or verify the task — no leftover or unused files",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "Every file present (environment/Dockerfile, environment/data.csv, environment/stats.json, instruction.md, solution/solve.sh, task.toml, tests/test.sh, tests/test_stats.py) is referenced/used by the build, solution, or tests; no stray or leftover files beyond what's needed were found (the stats.json issue is a correctness/anti-cheat defect, not an 'unused file' defect)."
+            },
+            {
+              "id": "artifact_efficiency",
+              "text": "Artifacts ship only agent-produced content; build-time-fixed data is baked into the verifier image; collect hooks capture and fail safely",
+              "verdict": "not_applicable",
+              "score": 1.0,
+              "explanation": "This task does not use separate-verifier mode or artifacts/collect hooks."
+            },
+            {
+              "id": "verifier_execution_isolation",
+              "text": "Verifiers that execute agent-produced code run it unprivileged and keep the reward channel out of its reach",
+              "verdict": "not_applicable",
+              "score": 1.0,
+              "explanation": "The verifier never executes agent-produced code; it only reads the resulting JSON file."
+            },
+            {
+              "id": "ctrf_reporting",
+              "text": "Verifiers with discrete test cases emit a per-test CTRF report to /logs/verifier/ctrf.json",
+              "verdict": "fail",
+              "score": 0.0,
+              "explanation": "tests/test.sh runs `python3 -m pytest -q /tests/test_stats.py` without the --ctrf flag or any pytest-ctrf plugin, so no per-test CTRF report is written to /logs/verifier/ctrf.json; only the aggregate reward.txt is produced."
+            },
+            {
+              "id": "do_not_modify_enforced",
+              "text": "Instruction constraints that forbid modifying (or require preserving) a concrete artifact are actually enforced — an agent that violates one fails verification",
+              "verdict": "not_applicable",
+              "score": 1.0,
+              "explanation": "There is no protect-an-artifact constraint in the instruction for this task."
+            },
+            {
+              "id": "binary_reward",
+              "text": "The verifier writes a binary reward — exactly 0 or 1 on every reachable path, never partial credit",
+              "verdict": "pass",
+              "score": 1.0,
+              "explanation": "tests/test.sh writes exactly '1' or '0' to /logs/verifier/reward.txt based on the pytest exit code, with no partial-credit or weighted scoring path."
+            },
+            {
+              "id": "score_provenance",
+              "text": "Thresholded scores retain their measured values and thresholds in verifier artifacts",
+              "verdict": "not_applicable",
+              "score": 1.0,
+              "explanation": "The verifier performs only discrete exact-match checks, not a continuous metric reduced to a threshold, so there is no raw measurement to preserve."
+            }
+          ],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        }
+      ],
+      "evidence": [
+        {
+          "name": "harbor/alignment.stated",
+          "source": "produced",
+          "cache_key": "23182d7581c7b68f55b71394b65db11a14d144308a5856d33dbce2cbdd9dbef6",
+          "error": null
+        },
+        {
+          "name": "harbor/alignment.checked",
+          "source": "produced",
+          "cache_key": "5fab2f1666964dc06fc3a9c87e2870afcf24df11bc2e1f892bd7641452864a92",
+          "error": null
+        }
+      ],
+      "judge_model": "anthropic/claude-sonnet-5",
+      "judge_agent": "claude-code"
+    }
+  ],
+  "complete": true
+}

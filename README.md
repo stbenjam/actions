@@ -155,16 +155,34 @@ the base commit, which holds either), `agents` (comma-separated
 `judge-model`. `report` takes `skipped-status`, the commit status for a
 skipped run (by default it sets none).
 
-The comment starts with a hidden `<!-- harbor-check:<name> -->` marker,
-then the outcome and the head commit; for each task, a table of its checks,
-their findings with `file:line`, a judge's criteria and the review of a
-trial step's trials (`analyses`) in collapsed sections, waived findings with
-their reason, links to the Hub jobs, and the `harbor check` command that
-reproduces it locally; then the `footer`. Everything from the report is
-escaped (no HTML, @mentions or issue references), since model judges write
-it about the pull request's files, and the comment is cut to fit GitHub's
-limit. The outcome comes from the checks the command named: the verdicts on
-a trial step's trials are shown, not gated on.
+The comment follows Terminal-Bench's CI comments. It starts with a hidden
+`<!-- harbor-check:<name> -->` marker and a bold title (`title`, or one
+named for the checks, such as **Task Validation**), then, for each task:
+
+- **`harbor/oracle` and `harbor/nop`**: one `| Oracle | Nop |` row with each
+  trial's reward, agent and test time.
+- **A trial check** (`harbor/cheat`, or a steps check whose first step runs
+  trials): a row per agent and model, a column per attempt. ✅ means the trial
+  did what the check wants: no reward for nop and a cheating agent, and full
+  reward otherwise. Each cell shows the agent's time and cost. When later
+  steps review the trials, a collapsed **Job Analysis** follows: how many
+  trials failed each criterion, then each trial's summary and verdicts.
+- **A judge with criteria** (`harbor/rubric`, `harbor/alignment`): the
+  criteria grouped as warnings, failed, passed and not applicable, each group
+  a `| Criterion | Details |` table.
+- **`harbor/verifier-exploits`**: each exploit that got reward when Harbor
+  replayed it, with the file it points at.
+- **Anything else**: a row per finding, with its `file:line`; waived findings
+  show their reason.
+
+Then come links to the Hub jobs, `<sub>Launched from GitHub Actions for
+commit abc1234.</sub>`, and the `footer`. The trials' agents, times and costs
+come from each trial's `result.json`, which `check` summarizes into the
+artifact's `trials.json`. Everything from the report and the trials is escaped
+(no HTML, @mentions or issue references), since model judges and the pull
+request's task write it, and the comment is cut to fit GitHub's limit. The
+outcome comes from the checks the command named: the verdicts on a trial
+step's trials are shown, not gated on.
 
 - A run with no changed task is `skipped`. So is a run without
   `HARBOR_API_KEY`, such as on a pull request from a fork, which gets no

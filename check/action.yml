@@ -1,5 +1,6 @@
 # Run `harbor check` on the tasks a pull request changes, on Harbor Hub, and
-# upload an artifact with the report and the comment the report action posts.
+# upload an artifact with the report, a summary of each trial, and the comment
+# the report action posts.
 #
 # Use it in a job with `permissions: contents: read` only, with
 # HARBOR_API_KEY in the job's env. Trials and judges run on Harbor Hub with the
@@ -59,8 +60,10 @@ inputs:
     description: The artifact's name, and the key of the pull request comment.
     default: check
   title:
-    description: The comment's title, such as Validation or Review.
-    default: Harbor checks
+    description: >-
+      The comment's title. Defaults to Terminal-Bench's for the checks, such as
+      Task Validation, Task Review or Agent Trial Results.
+    default: ""
   footer:
     description: Markdown at the end of the comment, such as a table of the slash commands.
     default: ""

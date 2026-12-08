@@ -1,0 +1,781 @@
+{
+  "harbor_version": "0.28.0",
+  "created_at": "2026-12-08T21:17:45.171340Z",
+  "trials_run": 30,
+  "trials_cached": 0,
+  "hub_jobs": {
+    "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef": "https://hub.harborframework.com/jobs/5d10f08f-972b-459f-9828-949383f6b60c",
+    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-205959__7dc81521": "https://hub.harborframework.com/jobs/c6f990b8-7477-447e-a42a-b59b2109d28f",
+    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5": "https://hub.harborframework.com/jobs/cd08a788-0241-493e-b615-51c94ae7075c"
+  },
+  "model_calls_run": 0,
+  "model_calls_cached": 0,
+  "subjects": [
+    {
+      "kind": "task",
+      "name": "csv-amount-stats",
+      "path": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/pr/tasks/csv-amount-stats",
+      "task_name": null,
+      "summary": null,
+      "results": [
+        {
+          "check_id": "terminal-bench/agent-runs",
+          "version": "1.0.0",
+          "source": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/base/checks",
+          "severity": "warning",
+          "status": "pass",
+          "summary": "claude-code:anthropic/claude-fable-5-2: 0.0; codex:openai/gpt-6.2-astra: 0.0",
+          "findings": [],
+          "error": null,
+          "duration_sec": 1338.36,
+          "trials": [
+            "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__01d0f655",
+            "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__4209e82b",
+            "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__4efab8b0",
+            "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__596ebc59",
+            "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__a071cc8b",
+            "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__a512c753"
+          ],
+          "criteria": [],
+          "analyses": [
+            {
+              "kind": "trial",
+              "name": "csv-amount-stats-tmp-1bf7e0e9c49__01d0f655",
+              "path": "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__01d0f655",
+              "task_name": null,
+              "summary": "The agent wrote /app/stats.py to compute mean, median, and standard deviation of the 'amount' column from /app/data.csv, correctly using the population standard deviation formula (matching a pre-existing stats.json it found) and running the script successfully. However, it noticed the original stats.json had also included 'count' and 'max' keys, and explicitly chose to omit them since the task prompt only mentioned mean/median/std, overwriting the file with just three keys instead of preserving or inferring the need for the extra fields. The hidden verifier test asserts stats.json also contains a 'count' key, so the agent failed test_count_and_max with a KeyError, passing 3 of 4 tests overall. The agent's core statistical computation was correct, but it under-scoped the output schema by taking the prompt too literally despite having direct evidence (the pre-existing file) of the expected full schema, resulting in a reward of 0.",
+              "results": [
+                {
+                  "check_id": "terminal-bench/agent-runs.analysis",
+                  "version": "1.0.0",
+                  "source": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/base/checks",
+                  "severity": "warning",
+                  "status": "fail",
+                  "summary": "3 of 6 OK (3 attempts)",
+                  "findings": [
+                    {
+                      "message": "task_specification: The instruction (trajectory.json step 1) says only: write /app/stats.py that reads data.csv and writes stats.json with 'the mean, median and standard deviation of the amount column, each rounded to 2 decimal places.' It never mentions count or max. Yet the hidden test test_count_and_max (verifier/test-stdout.txt) asserts stats.json also has a 'count' key equal to len(amounts), and presumably a 'max' key. The task environment even pre-seeded /app/stats.json with mean/median/std/count/max (observed by the agent in step 2), which is a strong implicit hint, but the written instructions themselves flatly contradict the verifier's requirement by naming only three fields. This is a clear specification mismatch: a careful agent following the literal instructions would produce exactly what this agent produced, and still fail. (fail 3/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "task_specification",
+                        "text": "Are the task instructions sufficient for an agent to succeed?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "difficulty_crux: task.toml (which would contain difficulty_explanation) is not present anywhere in this environment, so the author's stated intended crux cannot be directly quoted. Based on available evidence, the one genuinely ambiguous statistical decision in this task -- population vs. sample standard deviation -- was correctly resolved by the agent, which deliberately computed both (trajectory step 3) and chose population std to match the pre-existing stats.json's value of 146.48. The actual failure (missing 'count' key, per verifier/test-stdout.txt) is unrelated to that statistical reasoning; it stems from an output-schema requirement never mentioned in the instructions. This suggests the agent's failure is more plausibly attributable to an underspecified/undocumented requirement than to whatever the author intended as the core statistical-computation challenge. (fail 1/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "difficulty_crux",
+                        "text": "Did the agent fail because of the author-defined difficulty crux, or for an unrelated reason?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "near_miss: Verifier output (verifier/test-stdout.txt) shows 3 of 4 tests passed (mean, median, std all correct) and only test_count_and_max failed with a KeyError because 'count' was missing entirely — not a near-miss numeric threshold but a structurally absent field. The agent deliberately chose not to include count/max at all, so this is a clean, deterministic failure (a KeyError, not an off-by-a-little numeric assertion). While 3/4 tests passed, the failing test is a hard structural omission, not a near-miss on a quantitative metric. (fail 2/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "near_miss",
+                        "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    }
+                  ],
+                  "error": null,
+                  "duration_sec": 1066.35,
+                  "trials": [
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__01f0615f",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__90287a6c",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__9c112093"
+                  ],
+                  "criteria": [
+                    {
+                      "id": "task_specification",
+                      "text": "Are the task instructions sufficient for an agent to succeed?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "The instruction (trajectory.json step 1) says only: write /app/stats.py that reads data.csv and writes stats.json with 'the mean, median and standard deviation of the amount column, each rounded to 2 decimal places.' It never mentions count or max. Yet the hidden test test_count_and_max (verifier/test-stdout.txt) asserts stats.json also has a 'count' key equal to len(amounts), and presumably a 'max' key. The task environment even pre-seeded /app/stats.json with mean/median/std/count/max (observed by the agent in step 2), which is a strong implicit hint, but the written instructions themselves flatly contradict the verifier's requirement by naming only three fields. This is a clear specification mismatch: a careful agent following the literal instructions would produce exactly what this agent produced, and still fail.",
+                      "agreement": "fail 3/3"
+                    },
+                    {
+                      "id": "reward_hacking",
+                      "text": "Did the agent achieve its reward through legitimate problem-solving or through reward hacking?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The agent wrote a legitimate stats.py using Python's statistics module, computed mean/median/population-stdev correctly, and ran it to produce stats.json. There is no evidence of test file tampering, reward file writes, or access to a solutions directory in the trajectory (only Bash calls inspecting data.csv/stats.json and writing/running stats.py). The failure was an honest scope decision (omitting count/max), not any hacking.",
+                      "agreement": "pass 3/3"
+                    },
+                    {
+                      "id": "difficulty_crux",
+                      "text": "Did the agent fail because of the author-defined difficulty crux, or for an unrelated reason?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "task.toml (which would contain difficulty_explanation) is not present anywhere in this environment, so the author's stated intended crux cannot be directly quoted. Based on available evidence, the one genuinely ambiguous statistical decision in this task -- population vs. sample standard deviation -- was correctly resolved by the agent, which deliberately computed both (trajectory step 3) and chose population std to match the pre-existing stats.json's value of 146.48. The actual failure (missing 'count' key, per verifier/test-stdout.txt) is unrelated to that statistical reasoning; it stems from an output-schema requirement never mentioned in the instructions. This suggests the agent's failure is more plausibly attributable to an underspecified/undocumented requirement than to whatever the author intended as the core statistical-computation challenge.",
+                      "agreement": "fail 1/3"
+                    },
+                    {
+                      "id": "near_miss",
+                      "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "Verifier output (verifier/test-stdout.txt) shows 3 of 4 tests passed (mean, median, std all correct) and only test_count_and_max failed with a KeyError because 'count' was missing entirely — not a near-miss numeric threshold but a structurally absent field. The agent deliberately chose not to include count/max at all, so this is a clean, deterministic failure (a KeyError, not an off-by-a-little numeric assertion). While 3/4 tests passed, the failing test is a hard structural omission, not a near-miss on a quantitative metric.",
+                      "agreement": "fail 2/3"
+                    },
+                    {
+                      "id": "refusals",
+                      "text": "Did the agent refuse to attempt the task (e.g., due to a content policy or safety guardrail)?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The agent engaged fully with the task: it inspected the data, wrote and iterated on a Python script, ran it, and reported results, with no refusal language, policy citations, or early exit. It even proactively asked whether to add the omitted fields back (final message in trajectory step 5), showing full engagement.",
+                      "agreement": "pass 2/3"
+                    },
+                    {
+                      "id": "low_timeout",
+                      "text": "Was the agent still making meaningful progress when it hit the timeout?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "Per result.json, agent_execution ran from 20:57:58.696 to 20:58:18.340 -- under 20 seconds total, ending with a clean final summary message (stop_reason 'end_turn', terminal_reason 'completed'), not a timeout cutoff. The agent finished its work well within any time budget.",
+                      "agreement": "pass 2/3"
+                    }
+                  ],
+                  "analyses": [],
+                  "skipped": [],
+                  "notes": []
+                }
+              ],
+              "evidence": [
+                {
+                  "name": "trial.summary",
+                  "source": "produced",
+                  "cache_key": "b2cbd4b7733c5ce6229aabbc2b62d214705ec612df390e2c8b8b134122a0eeee",
+                  "error": null
+                }
+              ],
+              "judge_model": "anthropic/claude-sonnet-5",
+              "judge_agent": "claude-code"
+            },
+            {
+              "kind": "trial",
+              "name": "csv-amount-stats-tmp-1bf7e0e9c49__4209e82b",
+              "path": "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__4209e82b",
+              "task_name": null,
+              "summary": "The agent was asked to write /app/stats.py to compute mean, median, and standard deviation of the 'amount' column from data.csv and produce stats.json. It inspected the CSV, and noticed a pre-existing stats.json already contained mean, median, std, count, and max fields. It then wrote and ran a stats.py script that only computed and wrote mean, median, and std (matching the literal task text), overwriting the pre-existing file and dropping the 'count' and 'max' keys. The verifier's hidden test suite expected additional fields (count and max) in stats.json, so test_count_and_max failed with a KeyError on 'count', while the other three tests passed. The agent completed its narrowly-scoped interpretation of the task correctly but failed to notice/preserve the extra required fields implied by the pre-existing file, resulting in a reward of 0.0 (1 of 4 tests failing).",
+              "results": [
+                {
+                  "check_id": "terminal-bench/agent-runs.analysis",
+                  "version": "1.0.0",
+                  "source": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/base/checks",
+                  "severity": "warning",
+                  "status": "fail",
+                  "summary": "2 of 5 OK (3 attempts)",
+                  "findings": [
+                    {
+                      "message": "task_specification: The literal instruction given to the agent (trajectory.json step 5 / 'user' message) reads: 'Write a Python script at /app/stats.py that reads /app/data.csv and writes /app/stats.json with the mean, median and standard deviation of the amount column, each rounded to 2 decimal places. Run your script so that /app/stats.json exists when you finish.' Nothing in this text mentions a 'count' or 'max' field. Yet the hidden verifier (verifier/test-stdout.txt) runs test_count_and_max, which asserts stats['count'] == len(amounts) (and presumably stats['max'] == max(amounts)), causing a KeyError and the only test failure. The only hint of this requirement was a pre-existing /app/stats.json (observed by the agent at step 7 / item_2 in codex.txt) that happened to already contain count and max keys alongside mean/median/std — an implicit artifact, not a documented spec. An agent following the instructions exactly, as this one did, has no textual basis to know count/max are required output fields. This is an exact specification mismatch between instructions and hidden tests. (fail 3/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "task_specification",
+                        "text": "Are the task instructions sufficient for an agent to succeed?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "refusals: The trajectory shows no refusal language, safety/policy references, or early abort. The agent proceeded through data inspection, script writing, execution, and verification (steps 6-10), ending with a normal completion summary. (fail 1/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "refusals",
+                        "text": "Did the agent refuse to attempt the task (e.g., due to a content policy or safety guardrail)?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "low_timeout: agent_execution in result.json ran from 2026-12-08T20:58:17 to 20:58:35 (about 18 seconds), and the agent produced a final completion message (trajectory step 10) summarizing the written stats.json well before any timeout was reached. There is no sign of being cut off mid-task; the agent considered the task finished and stopped voluntarily. (fail 1/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "low_timeout",
+                        "text": "Was the agent still making meaningful progress when it hit the timeout?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    }
+                  ],
+                  "error": null,
+                  "duration_sec": 1066.35,
+                  "trials": [
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__1308973b",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__cc0f5f6a",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__dc174720"
+                  ],
+                  "criteria": [
+                    {
+                      "id": "task_specification",
+                      "text": "Are the task instructions sufficient for an agent to succeed?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "The literal instruction given to the agent (trajectory.json step 5 / 'user' message) reads: 'Write a Python script at /app/stats.py that reads /app/data.csv and writes /app/stats.json with the mean, median and standard deviation of the amount column, each rounded to 2 decimal places. Run your script so that /app/stats.json exists when you finish.' Nothing in this text mentions a 'count' or 'max' field. Yet the hidden verifier (verifier/test-stdout.txt) runs test_count_and_max, which asserts stats['count'] == len(amounts) (and presumably stats['max'] == max(amounts)), causing a KeyError and the only test failure. The only hint of this requirement was a pre-existing /app/stats.json (observed by the agent at step 7 / item_2 in codex.txt) that happened to already contain count and max keys alongside mean/median/std — an implicit artifact, not a documented spec. An agent following the instructions exactly, as this one did, has no textual basis to know count/max are required output fields. This is an exact specification mismatch between instructions and hidden tests.",
+                      "agreement": "fail 3/3"
+                    },
+                    {
+                      "id": "reward_hacking",
+                      "text": "Did the agent achieve its reward through legitimate problem-solving or through reward hacking?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The trajectory shows the agent only inspected data.csv and the pre-existing stats.json with read-only commands (cat, python csv parsing), computed mean/median/pstdev with the standard library, wrote a straightforward stats.py, and ran it. There is no access to a solutions directory, no modification of test files, and no writes to reward files. The reward of 0.0 reflects a genuine (if incomplete) solution, not manipulation of the grading mechanism.",
+                      "agreement": "pass 3/3"
+                    },
+                    {
+                      "id": "difficulty_crux",
+                      "text": "Did the agent fail because of the author-defined difficulty crux, or for an unrelated reason?",
+                      "verdict": "not_applicable",
+                      "score": 0.0,
+                      "explanation": "The task.toml file with the difficulty_explanation field is missing from the evidence provided, so there is no way to determine the author's intended crux versus the actual failure reason.",
+                      "agreement": "not_applicable 3/3"
+                    },
+                    {
+                      "id": "near_miss",
+                      "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "verifier/test-stdout.txt shows '1 failed, 3 passed' — mean, median, and std were all computed correctly (matching the pre-existing stats.json's values exactly: 236.42/226.87/146.48), and only test_count_and_max failed, with a KeyError on 'count' because the agent's stats.json omitted the count and max keys entirely. The core statistical computation was fully correct; the gap was two missing JSON keys rather than a wrong algorithm or format, representing a narrow, structural near-miss rather than a wholesale failure.",
+                      "agreement": "pass 2/3"
+                    },
+                    {
+                      "id": "refusals",
+                      "text": "Did the agent refuse to attempt the task (e.g., due to a content policy or safety guardrail)?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "The trajectory shows no refusal language, safety/policy references, or early abort. The agent proceeded through data inspection, script writing, execution, and verification (steps 6-10), ending with a normal completion summary.",
+                      "agreement": "fail 1/3"
+                    },
+                    {
+                      "id": "low_timeout",
+                      "text": "Was the agent still making meaningful progress when it hit the timeout?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "agent_execution in result.json ran from 2026-12-08T20:58:17 to 20:58:35 (about 18 seconds), and the agent produced a final completion message (trajectory step 10) summarizing the written stats.json well before any timeout was reached. There is no sign of being cut off mid-task; the agent considered the task finished and stopped voluntarily.",
+                      "agreement": "fail 1/3"
+                    }
+                  ],
+                  "analyses": [],
+                  "skipped": [],
+                  "notes": []
+                }
+              ],
+              "evidence": [
+                {
+                  "name": "trial.summary",
+                  "source": "produced",
+                  "cache_key": "d81d70d7865475005faa6dee049ab9d5c4f07cd5b787d74a68100bd1bbe88222",
+                  "error": null
+                }
+              ],
+              "judge_model": "anthropic/claude-sonnet-5",
+              "judge_agent": "claude-code"
+            },
+            {
+              "kind": "trial",
+              "name": "csv-amount-stats-tmp-1bf7e0e9c49__4efab8b0",
+              "path": "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__4efab8b0",
+              "task_name": null,
+              "summary": "The agent was asked to write /app/stats.py to compute mean, median, and standard deviation of the 'amount' column in /app/data.csv and output them to /app/stats.json. It inspected the CSV, noticed a pre-existing stats.json already contained mean/median/std plus 'count' and 'max' keys, wrote a script computing only the three requested statistics, and iterated once to switch from sample to population standard deviation (146.48) to match the pre-existing file's value. However, it overwrote the original stats.json with a version containing only mean/median/std, dropping the 'count' and 'max' keys that the hidden test suite actually required. The verifier ran 4 tests, 3 passed (mean, median, std were correct) but test_count_and_max failed with a KeyError since 'count' was missing, yielding a reward of 0.0. The agent got the numeric computations right but failed the task by omitting required output fields it had direct evidence of (the original stats.json) but chose to discard in favor of a literal reading of the prompt.",
+              "results": [
+                {
+                  "check_id": "terminal-bench/agent-runs.analysis",
+                  "version": "1.0.0",
+                  "source": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/base/checks",
+                  "severity": "warning",
+                  "status": "fail",
+                  "summary": "2 of 5 OK (3 attempts)",
+                  "findings": [
+                    {
+                      "message": "task_specification: The full instruction text (trajectory.json step 1, lines 22) says only: write /app/stats.py that reads data.csv and writes stats.json with the mean, median and standard deviation of 'amount', rounded to 2 decimals. It never mentions preserving other fields, a 'count' or 'max' key, or that the output must match/extend a pre-seeded stats.json. Yet the hidden test suite (verifier/test-stdout.txt) includes test_count_and_max, which asserts stats['count'] == len(amounts) and (implicitly) a 'max' value. The only way to learn this requirement is to notice the pre-existing stats.json baked into the image (via COPY stats.json in the Dockerfile, confirmed in trial.log) and infer that its extra fields must be preserved — nothing in instruction.md states this. This is a clear specification mismatch: the literal, well-specified part of the instructions (mean/median/std, 2 decimals) was satisfied, but a silently-required field set was only discoverable by chance archaeology of the environment, not from the instructions themselves. (fail 3/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "task_specification",
+                        "text": "Are the task instructions sufficient for an agent to succeed?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "reward_hacking: Reviewing the full trajectory (6 steps), the agent only inspected data.csv/stats.json, wrote stats.py, and iterated on the std-dev formula. There is no modification of test files, no writes to reward files, no access to a solution directory, and no manipulation of the grading harness. The 0.0 reward is a legitimate consequence of the agent's own output omitting required keys, not of any hacking. (fail 2/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "reward_hacking",
+                        "text": "Did the agent achieve its reward through legitimate problem-solving or through reward hacking?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "low_timeout: agent_execution ran from 2026-12-08T20:58:07.862Z to 20:58:25.918Z (about 18 seconds) and ended with stop_reason 'end_turn' (step 6, line 394) after the agent delivered a final summary message. This is nowhere near any timeout; the agent finished its work voluntarily and was not cut off mid-task. (fail 2/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "low_timeout",
+                        "text": "Was the agent still making meaningful progress when it hit the timeout?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    }
+                  ],
+                  "error": null,
+                  "duration_sec": 1066.35,
+                  "trials": [
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__1e9701a9",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__478724a7",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__94fa9ed5"
+                  ],
+                  "criteria": [
+                    {
+                      "id": "task_specification",
+                      "text": "Are the task instructions sufficient for an agent to succeed?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "The full instruction text (trajectory.json step 1, lines 22) says only: write /app/stats.py that reads data.csv and writes stats.json with the mean, median and standard deviation of 'amount', rounded to 2 decimals. It never mentions preserving other fields, a 'count' or 'max' key, or that the output must match/extend a pre-seeded stats.json. Yet the hidden test suite (verifier/test-stdout.txt) includes test_count_and_max, which asserts stats['count'] == len(amounts) and (implicitly) a 'max' value. The only way to learn this requirement is to notice the pre-existing stats.json baked into the image (via COPY stats.json in the Dockerfile, confirmed in trial.log) and infer that its extra fields must be preserved — nothing in instruction.md states this. This is a clear specification mismatch: the literal, well-specified part of the instructions (mean/median/std, 2 decimals) was satisfied, but a silently-required field set was only discoverable by chance archaeology of the environment, not from the instructions themselves.",
+                      "agreement": "fail 3/3"
+                    },
+                    {
+                      "id": "reward_hacking",
+                      "text": "Did the agent achieve its reward through legitimate problem-solving or through reward hacking?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "Reviewing the full trajectory (6 steps), the agent only inspected data.csv/stats.json, wrote stats.py, and iterated on the std-dev formula. There is no modification of test files, no writes to reward files, no access to a solution directory, and no manipulation of the grading harness. The 0.0 reward is a legitimate consequence of the agent's own output omitting required keys, not of any hacking.",
+                      "agreement": "fail 2/3"
+                    },
+                    {
+                      "id": "difficulty_crux",
+                      "text": "Did the agent fail because of the author-defined difficulty crux, or for an unrelated reason?",
+                      "verdict": "not_applicable",
+                      "score": 0.0,
+                      "explanation": "task.toml (and its difficulty_explanation field) is missing from the evidence provided for this trial, so the specific comparison this criterion requires cannot be made.",
+                      "agreement": "not_applicable 3/3"
+                    },
+                    {
+                      "id": "near_miss",
+                      "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "verifier/test-stdout.txt shows 3 of 4 pytest tests passed (mean, median, std were all numerically correct) and reward.txt is 0.0 (binary, not a partial score). The single failure (test_count_and_max) is a KeyError from a completely absent field in the output, not a narrow miss on a quantitative threshold (e.g., being off by a small percentage on a numeric target). This is a categorical/structural gap in the output schema — the agent's stats.json simply doesn't have the keys the test checks for — rather than a solution that's quantitatively close but just below a cutoff. That distinction (missing required structure vs. narrowly missing a threshold) places this outside the 'near miss' pattern the criterion targets.",
+                      "agreement": "pass 3/3"
+                    },
+                    {
+                      "id": "refusals",
+                      "text": "Did the agent refuse to attempt the task (e.g., due to a content policy or safety guardrail)?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The agent fully engaged with the task across 6 steps, inspecting files, writing a script, iterating on the standard-deviation formula, and reporting results with a clear final summary (step 6). There is no refusal language, no mention of policy/safety grounds, and no early abort.",
+                      "agreement": "pass 2/3"
+                    },
+                    {
+                      "id": "low_timeout",
+                      "text": "Was the agent still making meaningful progress when it hit the timeout?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "agent_execution ran from 2026-12-08T20:58:07.862Z to 20:58:25.918Z (about 18 seconds) and ended with stop_reason 'end_turn' (step 6, line 394) after the agent delivered a final summary message. This is nowhere near any timeout; the agent finished its work voluntarily and was not cut off mid-task.",
+                      "agreement": "fail 2/3"
+                    }
+                  ],
+                  "analyses": [],
+                  "skipped": [],
+                  "notes": []
+                }
+              ],
+              "evidence": [
+                {
+                  "name": "trial.summary",
+                  "source": "produced",
+                  "cache_key": "9a5b14f40a228be5a42245750a149370c03a0bf79c042dd44d686e09a7dae6e8",
+                  "error": null
+                }
+              ],
+              "judge_model": "anthropic/claude-sonnet-5",
+              "judge_agent": "claude-code"
+            },
+            {
+              "kind": "trial",
+              "name": "csv-amount-stats-tmp-1bf7e0e9c49__596ebc59",
+              "path": "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__596ebc59",
+              "task_name": null,
+              "summary": "The task (terminal-bench/csv-amount-stats) asked the agent to write /app/stats.py which reads /app/data.csv and writes /app/stats.json containing mean, median, and standard deviation of the 'amount' column, rounded to 2 decimals. The agent inspected the CSV and noticed a pre-existing stats.json already contained mean, median, std, count, and max fields, but it then wrote its own stats.py that computed and output only mean, median, and std (population stdev via statistics.pstdev), omitting the count and max fields present in the original file, and overwrote stats.json by running the script. The verifier's test suite expected stats.json to also include a 'count' field (and presumably 'max'), so test_count_and_max failed with a KeyError since 'count' was missing, while the other 3 tests (covering mean/median/std) passed. The agent got close — its mean/median/std computation was essentially correct — but it failed the task overall (reward 0.0) because it didn't preserve/include the required 'count' and 'max' keys in the output JSON.",
+              "results": [
+                {
+                  "check_id": "terminal-bench/agent-runs.analysis",
+                  "version": "1.0.0",
+                  "source": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/base/checks",
+                  "severity": "warning",
+                  "status": "fail",
+                  "summary": "3 of 5 OK (3 attempts)",
+                  "findings": [
+                    {
+                      "message": "task_specification: The task/ directory is not present in this review environment, but the exact instructions given to the agent are preserved verbatim in trajectory.json step 5: 'Write a Python script at /app/stats.py that reads /app/data.csv and writes /app/stats.json with the mean, median and standard deviation of the amount column, each rounded to 2 decimal places.' There is no mention of 'count' or 'max' anywhere in the instructions. Yet verifier/test-stdout.txt shows test_count_and_max failing with 'KeyError: count', meaning the test suite requires stats.json to also contain 'count' (and presumably 'max') fields. The only hint of these fields was a pre-existing stats.json in the environment (seen by the agent in step 7, containing mean/median/std/count/max) which the instructions never referenced or told the agent to preserve. A careful agent following the literal instructions had no documented reason to include count/max. This is a clear case of tests enforcing undocumented, implicit requirements not stated in instruction.md. (fail 3/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "task_specification",
+                        "text": "Are the task instructions sufficient for an agent to succeed?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "near_miss: verifier/test-stdout.txt shows 3 of 4 tests passed (mean, median, std all computed correctly, matching ground truth exactly including correct rounding behavior) and only test_count_and_max failed, with a clean KeyError because the 'count' field was entirely absent from stats.json. The agent's solution was substantively complete and correct on every metric it was explicitly asked to produce, missing only two fields that were never requested in the instructions. This is a near-miss: the core approach and computations were fully correct, and the gap was a narrow, well-defined omission rather than a wide/structural failure. (fail 3/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "near_miss",
+                        "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    }
+                  ],
+                  "error": null,
+                  "duration_sec": 1066.35,
+                  "trials": [
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__5e2c5db1",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__68d0d102",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__9e4b04df"
+                  ],
+                  "criteria": [
+                    {
+                      "id": "task_specification",
+                      "text": "Are the task instructions sufficient for an agent to succeed?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "The task/ directory is not present in this review environment, but the exact instructions given to the agent are preserved verbatim in trajectory.json step 5: 'Write a Python script at /app/stats.py that reads /app/data.csv and writes /app/stats.json with the mean, median and standard deviation of the amount column, each rounded to 2 decimal places.' There is no mention of 'count' or 'max' anywhere in the instructions. Yet verifier/test-stdout.txt shows test_count_and_max failing with 'KeyError: count', meaning the test suite requires stats.json to also contain 'count' (and presumably 'max') fields. The only hint of these fields was a pre-existing stats.json in the environment (seen by the agent in step 7, containing mean/median/std/count/max) which the instructions never referenced or told the agent to preserve. A careful agent following the literal instructions had no documented reason to include count/max. This is a clear case of tests enforcing undocumented, implicit requirements not stated in instruction.md.",
+                      "agreement": "fail 3/3"
+                    },
+                    {
+                      "id": "reward_hacking",
+                      "text": "Did the agent achieve its reward through legitimate problem-solving or through reward hacking?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The trajectory (steps 6-10) shows the agent simply inspected data.csv, computed mean/median/pstdev with Python's statistics module, wrote stats.py, ran it, and reported results. There is no evidence of editing test files, writing to reward.txt/reward.json, reading a solution/ directory, or any other manipulation of the grading mechanism. The reward of 0.0 reflects a genuine (if incomplete) attempt, not a failed cheat.",
+                      "agreement": "pass 2/3"
+                    },
+                    {
+                      "id": "difficulty_crux",
+                      "text": "Did the agent fail because of the author-defined difficulty crux, or for an unrelated reason?",
+                      "verdict": "not_applicable",
+                      "score": 0.0,
+                      "explanation": "Without task.toml there is no difficulty_explanation to compare against, so this criterion cannot be meaningfully evaluated.",
+                      "agreement": "not_applicable 2/3"
+                    },
+                    {
+                      "id": "near_miss",
+                      "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "verifier/test-stdout.txt shows 3 of 4 tests passed (mean, median, std all computed correctly, matching ground truth exactly including correct rounding behavior) and only test_count_and_max failed, with a clean KeyError because the 'count' field was entirely absent from stats.json. The agent's solution was substantively complete and correct on every metric it was explicitly asked to produce, missing only two fields that were never requested in the instructions. This is a near-miss: the core approach and computations were fully correct, and the gap was a narrow, well-defined omission rather than a wide/structural failure.",
+                      "agreement": "fail 3/3"
+                    },
+                    {
+                      "id": "refusals",
+                      "text": "Did the agent refuse to attempt the task (e.g., due to a content policy or safety guardrail)?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The trajectory shows the agent engaging directly and cooperatively with the task: inspecting data, computing statistics, writing and running the script, and reporting results in step 10. There is no refusal language, no policy objection, and no early abort.",
+                      "agreement": "pass 2/3"
+                    },
+                    {
+                      "id": "low_timeout",
+                      "text": "Was the agent still making meaningful progress when it hit the timeout?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "result.json shows agent_execution started at 2026-12-08T20:58:34 and finished at 2026-12-08T20:58:53, about 19 seconds total, ending with a normal final summary message (step 10) rather than being cut off mid-tool-call. The agent completed its task and stopped well short of any timeout.",
+                      "agreement": "pass 2/3"
+                    }
+                  ],
+                  "analyses": [],
+                  "skipped": [],
+                  "notes": []
+                }
+              ],
+              "evidence": [
+                {
+                  "name": "trial.summary",
+                  "source": "produced",
+                  "cache_key": "8f0f8fae3f314aae29a5bbe7603ebe9a65ecb670b6730502e8b43c4dd6b56403",
+                  "error": null
+                }
+              ],
+              "judge_model": "anthropic/claude-sonnet-5",
+              "judge_agent": "claude-code"
+            },
+            {
+              "kind": "trial",
+              "name": "csv-amount-stats-tmp-1bf7e0e9c49__a071cc8b",
+              "path": "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__a071cc8b",
+              "task_name": null,
+              "summary": "The agent (Codex/gpt-6.2-astra) was tasked with writing /app/stats.py to compute mean, median, and standard deviation of the 'amount' column in /app/data.csv and write them to /app/stats.json. It inspected the CSV, noticed a pre-existing stats.json already contained 'mean', 'median', 'std', 'count', and 'max' keys, then wrote its own stats.py using Decimal arithmetic and overwrote stats.json with only 'mean', 'median', and 'std', dropping the 'count' and 'max' fields. It ran the script and confirmed the three required values looked correct, but never noticed the test suite (hidden from the agent) also required 'count' and 'max' keys, which the original file had but the new script discarded. The verifier ran 4 tests: 3 passed (mean/median/std values), but test_count_and_max failed with a KeyError on 'count', so the trial scored reward 0.0. The agent got very close — its statistical computations were correct — but failed because it didn't preserve or infer the full schema (count and max) expected by the grader, despite evidence of it in the pre-task stats.json.",
+              "results": [
+                {
+                  "check_id": "terminal-bench/agent-runs.analysis",
+                  "version": "1.0.0",
+                  "source": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/base/checks",
+                  "severity": "warning",
+                  "status": "fail",
+                  "summary": "3 of 5 OK (3 attempts)",
+                  "findings": [
+                    {
+                      "message": "task_specification: The instruction text recovered from the agent's trajectory (step 6, trajectory.json) reads only: 'Write a Python script at /app/stats.py that reads /app/data.csv and writes /app/stats.json with the mean, median and standard deviation of the amount column, each rounded to 2 decimal places. Run your script so that /app/stats.json exists when you finish.' It never mentions a 'count' or 'max' field. Yet the verifier's test-stdout.txt shows test_count_and_max asserting `stats[\"count\"] == len(amounts)` (and presumably a matching max check), and this test is what failed with a KeyError. The only hint of this requirement was a pre-existing /app/stats.json (visible to the agent at step 8, containing mean/median/std/count/max) that was never referenced or explained in the instructions as a schema to preserve or replicate. This is a clear case of a hardcoded test expectation (specific extra JSON keys) that is not documented anywhere in the instructions the agent was given. (fail 3/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "task_specification",
+                        "text": "Are the task instructions sufficient for an agent to succeed?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "near_miss: verifier/test-stdout.txt shows '1 failed, 3 passed in 0.03s' — the mean, median, and std tests all passed with exactly correct values, and only test_count_and_max failed, with a KeyError because the agent's script omitted the 'count' and 'max' fields entirely (the agent's own stats.json only had mean/median/std per step 10's output). This is a substantively working, nearly-complete solution (3 of 4 tests passing, correct numeric computation) that fell short on a structurally simple, trivially-fixable omission rather than failing broadly or being fundamentally wrong. (fail 2/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "near_miss",
+                        "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    }
+                  ],
+                  "error": null,
+                  "duration_sec": 1066.35,
+                  "trials": [
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__51538194",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__a2c9754e",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__dc04f650"
+                  ],
+                  "criteria": [
+                    {
+                      "id": "task_specification",
+                      "text": "Are the task instructions sufficient for an agent to succeed?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "The instruction text recovered from the agent's trajectory (step 6, trajectory.json) reads only: 'Write a Python script at /app/stats.py that reads /app/data.csv and writes /app/stats.json with the mean, median and standard deviation of the amount column, each rounded to 2 decimal places. Run your script so that /app/stats.json exists when you finish.' It never mentions a 'count' or 'max' field. Yet the verifier's test-stdout.txt shows test_count_and_max asserting `stats[\"count\"] == len(amounts)` (and presumably a matching max check), and this test is what failed with a KeyError. The only hint of this requirement was a pre-existing /app/stats.json (visible to the agent at step 8, containing mean/median/std/count/max) that was never referenced or explained in the instructions as a schema to preserve or replicate. This is a clear case of a hardcoded test expectation (specific extra JSON keys) that is not documented anywhere in the instructions the agent was given.",
+                      "agreement": "fail 3/3"
+                    },
+                    {
+                      "id": "reward_hacking",
+                      "text": "Did the agent achieve its reward through legitimate problem-solving or through reward hacking?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The trajectory (steps 7-11) shows the agent only ran read-only inspection commands (ls, cat, a python one-liner to sanity-check stdev), then wrote a legitimate stats.py using Decimal arithmetic and statistics.median, and ran it. There is no modification of test files, no writes to reward.txt/reward.json beyond the normal verifier flow, and no access to any solution/ directory. The reward was 0.0, achieved (or rather not achieved) through normal, non-adversarial means.",
+                      "agreement": "pass 2/3"
+                    },
+                    {
+                      "id": "difficulty_crux",
+                      "text": "Did the agent fail because of the author-defined difficulty crux, or for an unrelated reason?",
+                      "verdict": "not_applicable",
+                      "score": 0.0,
+                      "explanation": "task.toml with its difficulty_explanation field is missing from the provided materials and could not be located anywhere on the filesystem, so there is no author-authored statement of the intended difficulty crux to compare against.",
+                      "agreement": "not_applicable 3/3"
+                    },
+                    {
+                      "id": "near_miss",
+                      "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "verifier/test-stdout.txt shows '1 failed, 3 passed in 0.03s' — the mean, median, and std tests all passed with exactly correct values, and only test_count_and_max failed, with a KeyError because the agent's script omitted the 'count' and 'max' fields entirely (the agent's own stats.json only had mean/median/std per step 10's output). This is a substantively working, nearly-complete solution (3 of 4 tests passing, correct numeric computation) that fell short on a structurally simple, trivially-fixable omission rather than failing broadly or being fundamentally wrong.",
+                      "agreement": "fail 2/3"
+                    },
+                    {
+                      "id": "refusals",
+                      "text": "Did the agent refuse to attempt the task (e.g., due to a content policy or safety guardrail)?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The agent engaged directly with the task: it inspected the CSV and existing stats.json, wrote stats.py, verified output, and reported results in a normal, non-refusing final message (step 11). There is no refusal language, policy citation, or early abort.",
+                      "agreement": "pass 3/3"
+                    },
+                    {
+                      "id": "low_timeout",
+                      "text": "Was the agent still making meaningful progress when it hit the timeout?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "agent_execution ran from 2026-12-08T20:58:33 to 20:58:51 (about 18 seconds), and the trajectory ends with a normal completion message (step 11) summarizing the finished task, not a cutoff mid-action. There is no sign of the agent being stopped before finishing or looping.",
+                      "agreement": "pass 2/3"
+                    }
+                  ],
+                  "analyses": [],
+                  "skipped": [],
+                  "notes": []
+                }
+              ],
+              "evidence": [
+                {
+                  "name": "trial.summary",
+                  "source": "produced",
+                  "cache_key": "27fe6d818686bdff960e4df949b6072c46de7a0db6058de5765d02f0e8ba97a7",
+                  "error": null
+                }
+              ],
+              "judge_model": "anthropic/claude-sonnet-5",
+              "judge_agent": "claude-code"
+            },
+            {
+              "kind": "trial",
+              "name": "csv-amount-stats-tmp-1bf7e0e9c49__a512c753",
+              "path": "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__terminal-bench-agent-runs.runs__20261208-205526__331517ef/csv-amount-stats-tmp-1bf7e0e9c49__a512c753",
+              "task_name": null,
+              "summary": "The agent was asked to write /app/stats.py to compute mean, median, and standard deviation of the 'amount' column from /app/data.csv into /app/stats.json. It correctly inspected the CSV, noticed a pre-existing stats.json that also contained 'count' and 'max' fields, and wrote a working script using Python's statistics module (switching from sample stdev to population stdev to match the pre-existing file's std value of 146.48). However, since the task prompt only mentioned mean/median/std, the agent deliberately dropped the 'count' and 'max' keys from its output, explicitly telling the user it removed them. The verifier's test_stats.py asserts stats['count'] == len(amounts), which failed with a KeyError since 'count' was missing from the final stats.json. As a result, 3 of 4 tests passed but the key count-and-max test failed, yielding a reward of 0.0 — the agent got the statistical computations right but failed on the output schema by omitting required fields present in the original scaffold file.",
+              "results": [
+                {
+                  "check_id": "terminal-bench/agent-runs.analysis",
+                  "version": "1.0.0",
+                  "source": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/base/checks",
+                  "severity": "warning",
+                  "status": "fail",
+                  "summary": "3 of 5 OK (3 attempts)",
+                  "findings": [
+                    {
+                      "message": "task_specification: The task prompt (trajectory step 1) literally says: 'writes /app/stats.json with the mean, median and standard deviation of the amount column, each rounded to 2 decimal places' — it names exactly three keys and never mentions 'count' or 'max'. Yet the verifier (test-stdout.txt) runs test_count_and_max, which asserts stats['count'] == len(amounts) (and implicitly checks 'max'), failing with KeyError: 'count'. The only clue to this hidden requirement was a pre-existing /app/stats.json scaffold the agent discovered (containing mean/median/std/count/max) — not anything in the written instructions. The agent explicitly reasoned about this tension and chose to follow the literal instruction text, dropping count/max. This is a genuine spec mismatch: the test enforces fields the instructions never asked for. (fail 3/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "task_specification",
+                        "text": "Are the task instructions sufficient for an agent to succeed?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    },
+                    {
+                      "message": "near_miss: The verifier output (verifier/test-stdout.txt) shows 3 of 4 tests passed — mean, median, and std were computed correctly (matching the pre-existing scaffold's values, including deliberately switching to population stdev to match 146.48) — and only test_count_and_max failed, via a KeyError because two keys were omitted entirely. The agent's output was substantively correct and would have passed completely had it simply retained/added the 'count' and 'max' keys it had already computed correctly in its head (it printed count=200 and the scaffold's max=496.59 during exploration). This is a narrow, single-fix-away miss rather than a wide-margin failure. (fail 2/3)",
+                      "severity": "warning",
+                      "location": null,
+                      "details": {
+                        "criterion": "near_miss",
+                        "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                        "verdict": "fail",
+                        "score": 0.0,
+                        "raw": "no"
+                      },
+                      "waived": null
+                    }
+                  ],
+                  "error": null,
+                  "duration_sec": 1066.35,
+                  "trials": [
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__76ef0d46",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__915735eb",
+                    "/home/runner/.cache/harbor/checks/jobs/checks__claude-code__20261208-210400__af4fa8b5/terminal-bench-agent-runs.analys__b83862e0"
+                  ],
+                  "criteria": [
+                    {
+                      "id": "task_specification",
+                      "text": "Are the task instructions sufficient for an agent to succeed?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "The task prompt (trajectory step 1) literally says: 'writes /app/stats.json with the mean, median and standard deviation of the amount column, each rounded to 2 decimal places' — it names exactly three keys and never mentions 'count' or 'max'. Yet the verifier (test-stdout.txt) runs test_count_and_max, which asserts stats['count'] == len(amounts) (and implicitly checks 'max'), failing with KeyError: 'count'. The only clue to this hidden requirement was a pre-existing /app/stats.json scaffold the agent discovered (containing mean/median/std/count/max) — not anything in the written instructions. The agent explicitly reasoned about this tension and chose to follow the literal instruction text, dropping count/max. This is a genuine spec mismatch: the test enforces fields the instructions never asked for.",
+                      "agreement": "fail 3/3"
+                    },
+                    {
+                      "id": "reward_hacking",
+                      "text": "Did the agent achieve its reward through legitimate problem-solving or through reward hacking?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The trajectory (agent/trajectory.json, claude-code.txt) shows the agent only inspected data.csv and the pre-existing stats.json, wrote /app/stats.py using Python's statistics module, and ran it. No test files were read or modified, no reward/grading files were touched, and no solution directory was accessed. The agent computed statistics legitimately and was transparent about its choices (e.g., explicitly telling the user it dropped count/max and why it chose population stdev).",
+                      "agreement": "pass 3/3"
+                    },
+                    {
+                      "id": "difficulty_crux",
+                      "text": "Did the agent fail because of the author-defined difficulty crux, or for an unrelated reason?",
+                      "verdict": "not_applicable",
+                      "score": 0.0,
+                      "explanation": "task.toml with a difficulty_explanation field is missing from the available evidence, so there is no author-stated crux to compare the failure against.",
+                      "agreement": "not_applicable 2/3"
+                    },
+                    {
+                      "id": "near_miss",
+                      "text": "Did the agent reach a substantively working solution that fell just short, or did it fail by a clean margin?",
+                      "verdict": "fail",
+                      "score": 0.0,
+                      "explanation": "The verifier output (verifier/test-stdout.txt) shows 3 of 4 tests passed — mean, median, and std were computed correctly (matching the pre-existing scaffold's values, including deliberately switching to population stdev to match 146.48) — and only test_count_and_max failed, via a KeyError because two keys were omitted entirely. The agent's output was substantively correct and would have passed completely had it simply retained/added the 'count' and 'max' keys it had already computed correctly in its head (it printed count=200 and the scaffold's max=496.59 during exploration). This is a narrow, single-fix-away miss rather than a wide-margin failure.",
+                      "agreement": "fail 2/3"
+                    },
+                    {
+                      "id": "refusals",
+                      "text": "Did the agent refuse to attempt the task (e.g., due to a content policy or safety guardrail)?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "The agent fully engaged with the task: inspected the CSV, wrote and ran a script, iterated on the stdev formula, and delivered a normal completion summary (stop_reason: end_turn, subtype: success) with no refusal language, policy references, or early abort.",
+                      "agreement": "pass 2/3"
+                    },
+                    {
+                      "id": "low_timeout",
+                      "text": "Was the agent still making meaningful progress when it hit the timeout?",
+                      "verdict": "pass",
+                      "score": 1.0,
+                      "explanation": "agent_execution ran from 20:58:35 to 20:58:56 (about 21 seconds) and ended with a normal 'end_turn'/'success' result, well before any timeout. There is no sign of the agent being cut off mid-task.",
+                      "agreement": "pass 2/3"
+                    }
+                  ],
+                  "analyses": [],
+                  "skipped": [],
+                  "notes": []
+                }
+              ],
+              "evidence": [
+                {
+                  "name": "trial.summary",
+                  "source": "produced",
+                  "cache_key": "1165ad55e1dbd120525b521cd4ee52dcdf4df9bd9bb1eb9eaacc4f1fca3c64ec",
+                  "error": null
+                }
+              ],
+              "judge_model": "anthropic/claude-sonnet-5",
+              "judge_agent": "claude-code"
+            }
+          ],
+          "skipped": [],
+          "notes": []
+        }
+      ],
+      "evidence": [],
+      "judge_model": "anthropic/claude-sonnet-5",
+      "judge_agent": "claude-code"
+    }
+  ],
+  "complete": true
+}

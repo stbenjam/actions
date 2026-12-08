@@ -1,0 +1,81 @@
+{
+  "harbor_version": "0.28.0",
+  "created_at": "2026-12-08T20:56:13.351843Z",
+  "trials_run": 2,
+  "trials_cached": 0,
+  "hub_jobs": {
+    "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__harbor-nop__20261208-205320__81b07de4": "https://hub.harborframework.com/jobs/99f04aee-99b0-4aa2-81e2-1126c37353f6",
+    "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__harbor-oracle__20261208-205320__5d9c22ec": "https://hub.harborframework.com/jobs/ee94ca04-9e69-4d7d-ba7d-0204aef9074d"
+  },
+  "model_calls_run": 0,
+  "model_calls_cached": 0,
+  "subjects": [
+    {
+      "kind": "task",
+      "name": "csv-amount-stats",
+      "path": "/home/runner/work/terminal-bench/terminal-bench/.harbor-check/pr/tasks/csv-amount-stats",
+      "task_name": null,
+      "summary": null,
+      "results": [
+        {
+          "check_id": "harbor/nop",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "error",
+          "status": "fail",
+          "summary": "nop: 1.0",
+          "findings": [
+            {
+              "message": "nop: 1.0 (max 0.0)",
+              "severity": null,
+              "location": null,
+              "details": {
+                "agent": "nop",
+                "rewards": [
+                  1.0
+                ],
+                "mean": 1.0,
+                "errors": [],
+                "trial_dirs": [
+                  "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__harbor-nop__20261208-205320__81b07de4/csv-amount-stats-tmp-1bf7e0e9c49__f23da08b"
+                ]
+              },
+              "waived": null
+            }
+          ],
+          "error": null,
+          "duration_sec": 96.63,
+          "trials": [
+            "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__harbor-nop__20261208-205320__81b07de4/csv-amount-stats-tmp-1bf7e0e9c49__f23da08b"
+          ],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        },
+        {
+          "check_id": "harbor/oracle",
+          "version": "1.0.0",
+          "source": "harbor",
+          "severity": "error",
+          "status": "pass",
+          "summary": "oracle: 1.0",
+          "findings": [],
+          "error": null,
+          "duration_sec": 172.63,
+          "trials": [
+            "/home/runner/.cache/harbor/checks/jobs/csv-amount-stats__harbor-oracle__20261208-205320__5d9c22ec/csv-amount-stats-tmp-1bf7e0e9c49__1d3230c4"
+          ],
+          "criteria": [],
+          "analyses": [],
+          "skipped": [],
+          "notes": []
+        }
+      ],
+      "evidence": [],
+      "judge_model": null,
+      "judge_agent": null
+    }
+  ],
+  "complete": true
+}
