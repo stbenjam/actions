@@ -127,6 +127,17 @@ class ChangedTasksTest(unittest.TestCase):
         self.merge()
         self.assertEqual(changed_tasks("tasks/*"), (["tasks/foo"], []))
 
+    def test_head_against_a_base_that_moved_on(self) -> None:
+        """--base: the changes since the merge base, not the base's own."""
+        write("tasks/foo/instruction.md", "pr\n")
+        self.commit("pr")
+        git("checkout", "-q", "main")
+        write("tasks/bar/task.toml", "main moves on\n")
+        self.commit("main moves on")
+        base = git("rev-parse", "HEAD")
+        git("checkout", "-q", "pr")
+        self.assertEqual(changed_tasks("tasks/*", base=base), (["tasks/foo"], []))
+
     def test_odd_file_names(self) -> None:
         write("tasks/foo/we,ird:\nname.md")
         self.merge()

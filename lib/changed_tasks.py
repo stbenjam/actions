@@ -1,13 +1,15 @@
-"""The task directories a pull request changes, as they are in its merge commit.
+"""The task directories a pull request changes, as they are in its checkout.
 
-Run inside a checkout of the merge commit, whose first parent is the base:
+Run inside a checkout of the pull request: its merge commit, whose first
+parent is the base (the defaults), or its head commit with --base:
 
-    python3 -I changed_tasks.py --tasks 'tasks/*' --output FILE
+    python3 -I changed_tasks.py --tasks 'tasks/*' --output FILE [--base REV]
 
-Writes the task directories, NUL-separated, to FILE. A changed path matches
-the glob component by component; a directory there is a task if it has a
-task.toml or an instruction.md before or after the merge. Tasks the pull
-request deletes are skipped, and files beside the tasks (a README) aren't
+Writes the task directories, NUL-separated, to FILE. The changes are those
+since the merge base of --base and HEAD, so commits the base branch gained
+since don't count. A changed path matches the glob component by component; a
+directory there is a task if it has a task.toml or an instruction.md before
+or after the change. Tasks the pull request deletes are skipped, and files beside the tasks (a README) aren't
 tasks. Exits 1, with GitHub error annotations, if a changed task is a symlink
 or submodule, or holds a symlink that leaves it.
 """
@@ -60,10 +62,14 @@ def normalize(glob: str) -> list[str]:
     return parts
 
 
-def changed_tasks(glob: str, merge: str = "HEAD") -> tuple[list[str], list[str]]:
-    """The changed task directories, and errors that should fail the run."""
+def changed_tasks(
+    glob: str, head: str = "HEAD", base: str = "HEAD^1"
+) -> tuple[list[str], list[str]]:
+    """The task directories changed between the merge base of `base` and
+    `head`, and errors that should fail the run. The working tree is `head`."""
     pattern = normalize(glob)
-    diff = _git("diff", "-z", "--name-only", "--no-renames", f"{merge}^1", merge)
+    before = _git("merge-base", base, head).stdout.strip()
+    diff = _git("diff", "-z", "--name-only", "--no-renames", before, head)
     tasks: dict[str, None] = {}
     errors: list[str] = []
     for file in filter(None, diff.stdout.split("\0")):
@@ -75,11 +81,11 @@ def changed_tasks(glob: str, merge: str = "HEAD") -> tuple[list[str], list[str]]
         task = "/".join(parts[: len(pattern)])
         if task in tasks:
             continue
-        mode = _mode(merge, task)
+        mode = _mode(head, task)
         if mode in (SYMLINK, SUBMODULE):
             errors.append(f"::error file={escape(task)}::A task must be a directory, not a symlink or submodule.")
         elif mode == TREE and any(
-            _exists(rev, f"{task}/{marker}") for rev in (merge, f"{merge}^1") for marker in MARKERS
+            _exists(rev, f"{task}/{marker}") for rev in (head, before) for marker in MARKERS
         ):
             tasks[task] = None
     for task in tasks:
@@ -99,9 +105,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tasks", required=True, help="Glob of task directories.")
     parser.add_argument("--output", required=True, type=Path, help="Where to write them.")
+    parser.add_argument("--base", default="HEAD^1", help="The base commit (default: HEAD^1).")
     args = parser.parse_args()
     try:
-        tasks, errors = changed_tasks(args.tasks)
+        tasks, errors = changed_tasks(args.tasks, base=args.base)
     except ValueError as exc:
         print(exc, file=sys.stderr)
         return 1

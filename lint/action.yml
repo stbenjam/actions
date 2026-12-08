@@ -25,7 +25,9 @@ inputs:
     description: The dataset.toml, relative to the repository root, whose rules and settings apply.
     default: tasks/dataset.toml
   harbor-version:
-    description: Harbor version to install. Defaults to .github/harbor-version on the base commit.
+    description: >-
+      Harbor to install: an exact version, or git+https://...@<full commit SHA>.
+      Defaults to .github/harbor-version on the base commit.
     default: ""
   harbor-package:
     description: >-
@@ -94,21 +96,12 @@ runs:
       env:
         HARBOR_VERSION: ${{ inputs.harbor-version }}
         HARBOR_PACKAGE: ${{ inputs.harbor-package }}
+        LIB: ${{ github.action_path }}/../lib
       run: |
         set -euo pipefail
-        if [[ -n "$HARBOR_PACKAGE" ]]; then
-          echo "package=$HARBOR_PACKAGE" >> "$GITHUB_OUTPUT"
-          exit 0
-        fi
-        version="$HARBOR_VERSION"
-        if [[ -z "$version" && -f .github/harbor-version ]]; then
-          version="$(tr -d '[:space:]' < .github/harbor-version)"
-        fi
-        if [[ ! "$version" =~ ^[0-9][0-9A-Za-z.+!-]*$ ]]; then
-          echo "Set the harbor-version input or .github/harbor-version to an exact Harbor version." >&2
-          exit 1
-        fi
-        echo "package=harbor==$version" >> "$GITHUB_OUTPUT"
+        package="$(python3 -I "$LIB/harbor_package.py" --package="$HARBOR_PACKAGE" \
+          --version="$HARBOR_VERSION" --version-file .github/harbor-version)"
+        echo "package=$package" >> "$GITHUB_OUTPUT"
 
     - name: Set up uv
       if: steps.tasks.outputs.count != '0'
