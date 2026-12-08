@@ -56,9 +56,6 @@ Each comment shows the outcome and the commit it checked, then a table of each t
 ### `/review`
 
 Agent judges read the task's files and answer `@@REVIEW_CHECKS@@`. `harbor/alignment` checks that the instruction and the tests agree, in both directions; its findings are warnings.
-<!-- @@if rubric@@ -->
-`@@NAMESPACE@@/task-review` is this benchmark's rubric, in [`@@CHECKS_DIR@@/task-review/`](../@@CHECKS_DIR@@/task-review/).
-<!-- @@end@@ -->
 The judge is set as `judge` in `@@DATASET@@`.
 <!-- @@end@@ -->
 <!-- @@if cheat@@ -->

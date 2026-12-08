@@ -192,7 +192,7 @@ these actions up in a benchmark repository the way Terminal-Bench uses them. It
 inspects the repository, asks which flows to adopt (lint and `/validate` by
 default; `/review`, `/cheat`, `/exploits` and `/run` opt-in), and renders
 the workflows, `.github/harbor-version`, the `[metadata.harbor.checks]`
-settings, starter checks and a contributor doc from its templates, with every
+settings, the `/run` check and a contributor doc from its templates, with every
 action pinned by commit. It then verifies them with `harbor check --dry-run`
 and zizmor, and lists the secrets and variables to set. Copy or symlink the
 directory into `~/.claude/skills/` (or the repository's `.claude/skills/`),

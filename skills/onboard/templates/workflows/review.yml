@@ -1,6 +1,6 @@
 name: Review
 
-# /review: a rubric for the task's implementation, and harbor/alignment,
+# /review: Harbor's rubric for a well-made task, and harbor/alignment,
 # which checks that the instruction and the tests agree. Agent judges answer
 # both on Harbor Hub.
 

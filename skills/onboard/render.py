@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 TEMPLATES = Path(__file__).resolve().parent / "templates"
-FLOWS = ("lint", "validate", "review", "rubric", "cheat", "exploits", "run")
+FLOWS = ("lint", "validate", "review", "cheat", "exploits", "run")
 SLASH = {"validate", "review", "cheat", "exploits", "run"}
 PLACEHOLDER = re.compile(r"@@([A-Z][A-Z0-9_]*)@@")
 # A marker is a comment line of its own: `# @@if run@@` or `<!-- @@end@@ -->`.
@@ -31,8 +31,6 @@ FILES = [
     ("lint", "workflows/lint-tasks.yml", ".github/workflows/lint-tasks.yml"),
     *((f, f"workflows/{f}.yml", f".github/workflows/{f}.yml") for f in sorted(SLASH)),
     ("any", "harbor-version", ".github/harbor-version"),
-    ("rubric", "checks/task-review/check.toml", "@@CHECKS_DIR@@/task-review/check.toml"),
-    ("rubric", "checks/task-review/prompt.md", "@@CHECKS_DIR@@/task-review/prompt.md"),
     ("run", "checks/agent-runs/check.toml", "@@CHECKS_DIR@@/agent-runs/check.toml"),
     ("run", "checks/agent-runs/prompt.md", "@@CHECKS_DIR@@/agent-runs/prompt.md"),
     ("any", "docs/TASK_REVIEW_AUTOMATION.md", "docs/TASK_REVIEW_AUTOMATION.md"),
@@ -44,12 +42,10 @@ def conditions(flows: set[str]) -> set[str]:
     unknown = flows - set(FLOWS)
     if unknown:
         raise ValueError(f"unknown flows: {', '.join(sorted(unknown))}")
-    if "rubric" in flows and "review" not in flows:
-        raise ValueError("rubric needs review")
     groups = {"any"}
     if flows & SLASH:
         groups.add("slash")
-    if flows & {"rubric", "run"}:
+    if "run" in flows:
         groups.add("checks")
     if flows & {"review", "cheat", "run"}:
         groups.add("judges")
@@ -72,9 +68,7 @@ def derive(values: dict[str, str], flows: set[str]) -> dict[str, str]:
     if "DATASET" in values and "CHECKS_DIR" in values:
         dataset_dir = os.path.dirname(values["DATASET"]) or "."
         values["CHECKS_USE"] = os.path.relpath(values["CHECKS_DIR"], dataset_dir)
-    if "NAMESPACE" in values:
-        rubric = f"{values['NAMESPACE']}/task-review" if "rubric" in flows else "harbor/rubric"
-        values["REVIEW_CHECKS"] = f"{rubric},harbor/alignment"
+    values["REVIEW_CHECKS"] = "harbor/rubric,harbor/alignment"
     for key in ("CHEAT_AGENTS", "RUN_AGENTS"):
         if key in values:
             agents = [a for a in values[key].split(",") if a]

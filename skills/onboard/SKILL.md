@@ -25,7 +25,7 @@ Find, and keep for later:
   `[metadata.harbor.checks]`. If none exists, you will create one (step 4).
 - **Namespace**: the org part of the dataset's or the tasks' `[task] name`
   (`acme` for `acme/my-task`). It names the commit status and the repo's own
-  checks (`acme/task-review`).
+  checks (`acme/agent-runs`).
 - **Default branch**: `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`.
 - **Existing CI**: list `.github/workflows/`. Note workflows that already lint
   or validate tasks, files that `render.py` would collide with
@@ -44,17 +44,17 @@ each. Ask in one message.
 |---|---|---|---|
 | **lint** (on) | every PR push | `harbor lint` on changed tasks; findings as PR annotations | Free: runs on the GitHub runner, no model calls |
 | **validate** (on) | every PR push, and `/validate` | `harbor/oracle` passes and `harbor/nop` fails; sets a commit status you can make required | Two Hub trials per task, no model calls |
-| **review** | `/review` | A rubric (Harbor's `harbor/rubric`, or a starter rubric of your own under `checks/`) plus `harbor/alignment` (instruction vs. tests) | Two agent judges per task |
+| **review** | `/review` | Harbor's rubric (`harbor/rubric`) plus `harbor/alignment` (instruction vs. tests) | Two agent judges per task |
 | **cheat** | `/cheat` | An agent told to cheat must not get reward (`harbor/cheat`) | One agent trial per task, plus a judge when a cheat works |
 | **exploits** | `/exploits` | An agent hunts for verifier exploits and Harbor replays them (`harbor/verifier-exploits`) | One agent judge per task, plus a replay per exploit |
 | **run** | `/run` | Frontier agents attempt each task k times, and a judge reviews every trial (`checks/agent-runs`) | The most expensive: agent trials up to the task's timeout, and a judge per trial |
 
-If they choose review, also ask: Harbor's rubric, or a starter rubric of
-their own (the `rubric` flow)? Recommend the starter rubric for a benchmark
-with its own standards; point to Terminal-Bench's 38-criterion rubric
-(`checks/task-implementation/check.toml` on
-https://github.com/stbenjam/terminal-bench/tree/harbor-native-ci) as a
-fuller example, but never copy it in.
+Review uses `harbor/rubric`. A benchmark with its own standards can add a
+rubric of its own later with Harbor's `write-check` skill and name it in
+`review.yml`'s `checks`; Terminal-Bench's 38-criterion
+`checks/task-implementation` on
+https://github.com/stbenjam/terminal-bench/tree/harbor-native-ci is an
+example.
 
 ## 3. Ask for the configuration
 
@@ -72,7 +72,7 @@ Ask only for what the chosen flows need, and offer the defaults shown.
 | `RUN_AGENTS` | run | `claude-code:anthropic/claude-fable-5-2,codex:openai/gpt-6.2-astra` |
 | `RUN_ATTEMPTS` | run | `3` |
 | `RUN_SECRETS` | run | every run agent's key plus the judge's |
-| `CHECKS_DIR` | rubric, run | `checks` |
+| `CHECKS_DIR` | run | `checks` |
 
 Secret values are names of secrets stored in the Hub org (`ANTHROPIC_API_KEY`),
 comma-separated, never key values. Every judge runs on Hub as the judge agent,
@@ -99,7 +99,7 @@ so no model key goes to GitHub.
    `ACTIONS_SHA`, `ACTIONS_REF`, `HARBOR_VERSION`, `TASKS` (the glob),
    `DATASET`, `NAMESPACE` and the step 3 values, then run:
    ```bash
-   python3 -I "$SKILL/render.py" --flows lint,validate,review,rubric \
+   python3 -I "$SKILL/render.py" --flows lint,validate,review \
      --values /tmp/onboard-values.json --out . > /tmp/onboard-dataset.toml
    ```
    It writes the workflows, `.github/harbor-version`, the chosen checks under
@@ -191,8 +191,7 @@ Also tell them:
 `render.py` wrote `docs/TASK_REVIEW_AUTOMATION.md` for the chosen flows: what
 each command checks and costs, and how to reproduce it locally. Read it,
 adjust the paths and wording to the repository, and link it from the README
-or CONTRIBUTING. If review uses the starter rubric, tell the user to edit
-`CHECKS_DIR/task-review/check.toml` to match their standards.
+or CONTRIBUTING.
 
 ## 8. Report
 

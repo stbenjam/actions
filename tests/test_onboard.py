@@ -57,9 +57,8 @@ class RenderTest(unittest.TestCase):
             {f".github/workflows/{f}.yml" for f in
              ("harbor-check", "lint-tasks", "validate", "review", "cheat", "exploits", "run")},
         )
-        self.assertIn("checks/task-review/check.toml", files)
         self.assertIn("checks/agent-runs/check.toml", files)
-        self.assertIn("checks: acme/task-review,harbor/alignment", files[".github/workflows/review.yml"].replace('"', ""))
+        self.assertIn("checks: harbor/rubric,harbor/alignment", files[".github/workflows/review.yml"].replace('"', ""))
         run = tomllib.loads(files["checks/agent-runs/check.toml"])
         self.assertEqual(run["check"]["name"], "acme/agent-runs")
         self.assertEqual(len(run["steps"][0]["trial"]["agents"]), 2)
@@ -85,9 +84,7 @@ class RenderTest(unittest.TestCase):
 
     def test_each_flow_alone(self) -> None:
         for flow in FLOWS:
-            if flow != "rubric":
-                self.check({flow})
-        self.check({"review", "rubric"})
+            self.check({flow})
 
     def test_lint_alone_needs_no_slash_workflow(self) -> None:
         files = self.check({"lint"})
@@ -108,8 +105,6 @@ class RenderTest(unittest.TestCase):
             render_all({"lint"}, {**VALUES, "TASKS": 'tasks/*"\n  evil: 1'})
         with self.assertRaisesRegex(ValueError, "under a directory"):
             render_all({"lint"}, {**VALUES, "TASKS": "*"})
-        with self.assertRaisesRegex(ValueError, "rubric needs review"):
-            render_all({"rubric"}, VALUES)
         with self.assertRaisesRegex(ValueError, "unknown flows"):
             render_all({"regrade"}, VALUES)
 
