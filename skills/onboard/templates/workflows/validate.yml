@@ -1,0 +1,36 @@
+name: Validation
+
+# The oracle passes and nop fails each task a PR changes, on Harbor Hub. Runs
+# on every push, and again when a maintainer comments /validate. Sets the
+# @@NAMESPACE@@/validation commit status.
+
+on:
+  pull_request:  # A fork PR has no secrets: it skips, and /validate runs it.
+    paths:
+      - "@@TASKS_DIR@@/**"
+  issue_comment:  # zizmor: ignore[dangerous-triggers] the command action runs only for users with write access, and no job runs PR code
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR number
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  validate:
+    if: github.event_name != 'issue_comment' || startsWith(github.event.comment.body, '/validate')
+    uses: ./.github/workflows/harbor-check.yml  # zizmor: ignore[self-repository] a reusable workflow call already resolves at the caller's commit; actionlint rejects $/
+    permissions:
+      contents: read
+      pull-requests: write  # the reaction and the comment
+      statuses: write  # the commit status
+    with:
+      command: validate
+      title: Validation
+      checks: harbor/oracle,harbor/nop
+      status-context: "@@NAMESPACE@@/validation"
+    secrets:
+      HARBOR_API_KEY: ${{ secrets.HARBOR_API_KEY }}

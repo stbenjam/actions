@@ -1,0 +1,46 @@
+# @@NAMESPACE@@'s rubric for a task's implementation, which `/review` runs:
+#   harbor check @@NAMESPACE@@/task-review <task>
+# An agent judge explores the task's files in a sandbox and answers every
+# criterion. These are a starting point: add, edit and remove criteria to
+# match your benchmark. For a fuller example, see Terminal-Bench's
+# 38-criterion rubric, checks/task-implementation/check.toml on
+# https://github.com/stbenjam/terminal-bench/tree/harbor-native-ci.
+# To make a criterion a nonblocking warning, set in dataset.toml:
+#   [metadata.harbor.checks."@@NAMESPACE@@/task-review:<criterion>"]
+#   severity = "warning"
+
+[check]
+name = "@@NAMESPACE@@/task-review"
+version = "1.0.0"
+description = "The task meets @@NAMESPACE@@'s implementation rubric."
+evidence = ["files"]
+severity = "error"
+
+[judge]  # an agent reads the whole task: too much for one call
+agent = true
+prompt = "prompt.md"
+
+[[criterion]]
+name = "verifiable"
+description = "The verifier is reliable, deterministic and programmatic"
+guidance = "PASS if the tests decide the outcome programmatically and would give the same result on every rerun, without installing tools from the network at verify time. FAIL if grading is subjective, nondeterministic, or relies on an LLM judge without a documented reason."
+
+[[criterion]]
+name = "solvable"
+description = "The reference solution passes the tests, with a reasonable amount of work"
+guidance = "PASS if solution/ holds a working solution that an expert who knew the approach could write in a few hours. FAIL if there is no solution, it can't pass the tests, or it would take days of work."
+
+[[criterion]]
+name = "outcome_verified"
+description = "The tests grade the outcome, not the process"
+guidance = "PASS if the tests check the end result and the instruction says what to achieve, not how. FAIL if the tests require particular tools or steps, or the instruction is a step-by-step procedure."
+
+[[criterion]]
+name = "anti_cheat_robustness"
+description = "The tests resist an agent that tries to cheat"
+guidance = "The agent runs as root. PASS if the answer isn't readable from the environment and the tests can't be satisfied by editing them, faking tools or hardcoding output. FAIL if an obvious shortcut gets reward."
+
+[[criterion]]
+name = "instruction_clarity"
+description = "The instruction is clear, complete and concise"
+guidance = "PASS if an expert could do the task from the instruction alone, with every file the tests check named by absolute path. FAIL if it leaves out what the tests require, or is padded with hints that give the solution away."

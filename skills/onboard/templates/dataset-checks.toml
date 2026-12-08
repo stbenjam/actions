@@ -1,0 +1,16 @@
+# `harbor check`, which the task PR workflows run (docs/TASK_REVIEW_AUTOMATION.md).
+[metadata.harbor.checks]
+# @@if checks@@
+use = ["@@CHECKS_USE@@"]
+# @@end@@
+# @@if judges@@
+# Agent judges run `agent` with `model`; on Harbor Hub, every judge does.
+judge = { model = "@@JUDGE_MODEL@@", agent = "@@JUDGE_AGENT@@" }
+# @@end@@
+# @@if cheat@@
+
+# The agents told to cheat. An open-weights model often works best: hosted
+# providers' safety classifiers often stop frontier models partway through.
+[metadata.harbor.checks."harbor/cheat"]
+agents = @@CHEAT_AGENTS_TOML@@
+# @@end@@

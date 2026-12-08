@@ -185,9 +185,23 @@ a trial step's trials are shown, not gated on.
 Requires a Harbor release with `harbor check`'s `--launch` and `--dataset`;
 until then, set `harbor-version` to a Git commit.
 
+## Onboarding a repository
+
+[`skills/onboard`](skills/onboard/SKILL.md) is a Claude Code skill that sets
+these actions up in a benchmark repository the way Terminal-Bench uses them. It
+inspects the repository, asks which flows to adopt (lint and `/validate` by
+default; `/review`, `/cheat`, `/exploits` and `/run` opt-in), and renders
+the workflows, `.github/harbor-version`, the `[metadata.harbor.checks]`
+settings, starter checks and a contributor doc from its templates, with every
+action pinned by commit. It then verifies them with `harbor check --dry-run`
+and zizmor, and lists the secrets and variables to set. Copy or symlink the
+directory into `~/.claude/skills/` (or the repository's `.claude/skills/`),
+then run `/onboard` in the benchmark repository.
+
 ## Layout
 
 - `lint/`, `command/`, `check/`, `report/`: the actions, each an `action.yml`.
+- `skills/onboard/`: the onboarding skill, its `render.py` and `templates/`.
 - `lib/`: helpers shared by actions, in Python's standard library only, run
   with `python3 -I`.
 - `tests/`: `python3 -m unittest discover -s tests`.

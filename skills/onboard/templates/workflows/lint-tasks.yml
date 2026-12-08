@@ -1,0 +1,29 @@
+name: harbor lint
+
+# Runs `harbor lint` on the tasks a pull request changes, with the rules
+# @@DATASET@@ selects. Findings are annotations on the pull request's
+# lines. Harbor (.github/harbor-version), the rules and dataset.toml come from
+# the base commit; the pull request's tasks are only read.
+
+on:
+  pull_request:  # Never pull_request_target.
+    paths:
+      - "@@TASKS_DIR@@/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-tasks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lint changed tasks  # zizmor: ignore[stale-action-refs] stbenjam/actions has no release tags
+        uses: stbenjam/actions/lint@@@ACTIONS_SHA@@ # @@ACTIONS_REF@@
+        with:
+          tasks: "@@TASKS@@"
+          dataset: "@@DATASET@@"
