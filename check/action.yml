@@ -9,10 +9,11 @@
 # How it stays safe: the pull request's head is checked out as data. Harbor,
 # its version and dataset.toml come from the base commit, in a separate
 # worktree, and `--dataset` configures every task from that dataset.toml, so
-# a pull request can't choose the checks, judges or agents that run. Trials and agent judges always
-# run on Harbor Hub (`--launch`), so nothing in the pull request (its tasks,
-# environments or a task's own checks) runs on the runner. A changed task
-# must be a real directory, without symlinks that leave it.
+# a pull request can't choose the checks, judges or agents that run. Trials
+# and agent judges always run on Harbor Hub (`--launch`), so nothing in the
+# pull request (its tasks, environments or a task's own checks) runs on the
+# runner. A changed task must be a real directory, without symlinks that
+# leave it.
 name: Check Harbor tasks
 description: Run harbor check on Harbor Hub for the task directories a pull request changes.
 inputs:

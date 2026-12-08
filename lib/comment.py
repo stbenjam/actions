@@ -517,7 +517,7 @@ _SEVERITY_ICONS = {"error": "❌", "warning": "⚠️", "info": "ℹ️"}
 
 
 def _table(results: list[dict[str, Any]]) -> list[str]:
-    """Rules, lints and anything else: a row per finding, or the check's
+    """Lint findings, trials and anything else: a row per finding, or the check's
     summary when it found nothing."""
     rows = []
     for result in results:
