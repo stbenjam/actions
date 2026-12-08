@@ -2,8 +2,8 @@
 # upload an artifact with the report and the comment the report action posts.
 #
 # Use it in a job with `permissions: contents: read` only, with
-# HARBOR_API_KEY (and the judge model's key, such as ANTHROPIC_API_KEY) in
-# the job's env.
+# HARBOR_API_KEY in the job's env. Trials and judges run on Harbor Hub with the
+# org's stored secrets, so the job needs no model key.
 #
 # How it stays safe: the pull request's head is checked out as data. Harbor,
 # its version and dataset.toml come from the base commit, in a separate

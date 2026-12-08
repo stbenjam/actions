@@ -115,8 +115,7 @@ jobs:
     permissions:
       contents: read
     env:
-      HARBOR_API_KEY: ${{ secrets.HARBOR_API_KEY }}
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}  # Model-call judges.
+      HARBOR_API_KEY: ${{ secrets.HARBOR_API_KEY }}  # The only secret it needs.
     steps:
       - uses: harbor-framework/actions/check@<commit-sha>
         with:
@@ -125,7 +124,7 @@ jobs:
           base-sha: ${{ needs.command.outputs.base-sha }}
           pr: ${{ needs.command.outputs.pr }}
           org: my-org                       # Trials run under this Hub org,
-          stored-secrets: ANTHROPIC_API_KEY # with its secrets for agents.
+          stored-secrets: ANTHROPIC_API_KEY # with its secrets for agents and judges.
           tasks: tasks/*
           dataset: tasks/dataset.toml
           name: review
